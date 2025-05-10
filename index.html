@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Calculadora TMB</title>
+  <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet"/>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center">
+  <div class="bg-white shadow-lg rounded-xl p-6 w-full max-w-md">
+    <h1 class="text-2xl font-bold mb-4 text-center">Calculadora TMB</h1>
+
+    <form id="tmb-form" class="space-y-4">
+      <select id="formula" class="w-full border p-2 rounded">
+        <option value="harris">Harris-Benedict</option>
+        <option value="mifflin">Mifflin-St Jeor</option>
+      </select>
+      <input id="peso" type="number" placeholder="Peso (kg)" class="w-full border p-2 rounded" required />
+      <input id="altura" type="number" placeholder="Altura (cm)" class="w-full border p-2 rounded" required />
+      <input id="edad" type="number" placeholder="Edad" class="w-full border p-2 rounded" required />
+
+      <select id="sexo" class="w-full border p-2 rounded">
+        <option value="1">Hombre</option>
+        <option value="2">Mujer</option>
+      </select>
+
+      <select id="actividad" class="w-full border p-2 rounded">
+        <option value="1">Sedentario (poco ejercicio o nulo)</option>
+        <option value="2">Ligeramente activo (1-3 dias por semana)</option>
+        <option value="3">Moderadamente activo (3-5 dias por semana)</option>
+        <option value="4">Muy activo (6-7 dias por semana)</option>
+        <option value="5">Extremadamente activo (2 veces por dia)</option>
+      </select>
+
+      <button type="submit" class="bg-blue-600 text-white w-full py-2 rounded hover:bg-blue-700">Calcular</button>
+    </form>
+
+    <div id="resultado" class="mt-4 text-lg font-semibold text-center text-green-700"></div>
+    <button id="nuevo" class="mt-4 hidden text-blue-600 hover:underline w-full">Nuevo cálculo</button>
+  </div>
+
+  <script>
+    document.getElementById('tmb-form').addEventListener('submit', function(e) {
+      e.preventDefault();
+
+      const peso = parseFloat(document.getElementById('peso').value);
+      const altura = parseFloat(document.getElementById('altura').value);
+      const edad = parseInt(document.getElementById('edad').value);
+      const sexo = parseInt(document.getElementById('sexo').value);
+      const actividad = parseInt(document.getElementById('actividad').value);
+      const formula = document.getElementById('formula').value;
+
+      let tmb;
+
+      if (isNaN(peso) || isNaN(altura) || isNaN(edad)) {
+        document.getElementById('resultado').textContent = "Por favor, completa todos los campos correctamente.";
+        return;
+      }
+
+      if (formula === "harris") {
+        tmb = (sexo === 1)
+          ? 66 + (13.7 * peso) + (5 * altura) - (6.8 * edad)
+          : 655 + (9.6 * peso) + (1.8 * altura) - (4.7 * edad);
+      } else if (formula === "mifflin") {
+        tmb = (sexo === 1)
+          ? 10 * peso + 6.25 * altura - 5 * edad + 5
+          : 10 * peso + 6.25 * altura - 5 * edad - 161;
+      }
+
+      const actividadFactor = {
+        1: 1.2,
+        2: 1.375,
+        3: 1.55,
+        4: 1.725,
+        5: 1.9
+      };
+
+      tmb *= actividadFactor[actividad] || 1;
+
+      document.getElementById('resultado').textContent = `Tu TMB es de ${tmb.toFixed(2)} kcal/día.`;
+      document.getElementById('tmb-form').classList.add('hidden');
+      document.getElementById('nuevo').classList.remove('hidden');
+    });
+
+    document.getElementById('nuevo').addEventListener('click', () => {
+      document.getElementById('tmb-form').reset();
+      document.getElementById('tmb-form').classList.remove('hidden');
+      document.getElementById('nuevo').classList.add('hidden');
+      document.getElementById('resultado').textContent = '';
+    });
+  </script>
+</body>
+</html>
