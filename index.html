@@ -3,1197 +3,559 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>Calculadora TMB · Metabolismo basal y gasto calórico</title>
-  <meta name="description" content="Calcula tu Tasa Metabólica Basal (TMB) y tu gasto energético diario con Mifflin-St Jeor, Harris-Benedict o Katch-McArdle. Fórmula desglosada paso a paso." />
-  <meta name="theme-color" content="#0f766e" />
-  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔥</text></svg>" />
+  <title>Calculadora TMB · Cuánta energía gastas al día</title>
+  <meta name="description" content="Calcula tu metabolismo basal y las calorías que gastas al día. Completa una frase y mira, línea a línea, de dónde sale el resultado." />
+  <meta name="theme-color" content="#f2ede3" media="(prefers-color-scheme: light)" />
+  <meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)" />
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231c1a17'/><text x='32' y='45' font-family='Georgia,serif' font-size='36' font-style='italic' text-anchor='middle' fill='%23f2ede3'>k</text></svg>" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..600&family=Instrument+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f4f6f5;
-      --bg-grad-1: #d9f3ec;
-      --bg-grad-2: #fde8dc;
-      --surface: #ffffff;
-      --surface-2: #f1f5f4;
-      --border: #e1e7e5;
-      --text: #10201c;
-      --muted: #5b6b67;
-      --accent: #0f766e;
-      --accent-2: #14b8a6;
-      --accent-soft: #ccfbf1;
-      --fire: #f97316;
-      --fire-soft: #ffedd5;
-      --neg: #e11d48;
-      --neg-soft: #ffe4e6;
-      --c-peso: #0ea5e9;
-      --c-altura: #8b5cf6;
-      --c-edad: #e11d48;
-      --c-const: #64748b;
-      --c-mlg: #0ea5e9;
-      --c-prot: #0ea5e9;
-      --c-carb: #f59e0b;
-      --c-fat: #a855f7;
-      --shadow: 0 1px 2px rgba(16, 32, 28, .04), 0 8px 24px -8px rgba(16, 32, 28, .12);
-      --shadow-lg: 0 2px 4px rgba(16, 32, 28, .04), 0 24px 48px -16px rgba(16, 32, 28, .22);
-      --radius: 20px;
-      --radius-sm: 12px;
-      --font: "Plus Jakarta Sans", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
-      --mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+      --paper: #f2ede3;
+      --paper-2: #e9e2d4;
+      --ticket: #fbf8f2;
+      --ink: #1c1a17;
+      --ink-2: #4a463f;
+      --muted: #7a7366;
+      --rule: #d6cdbb;
+      --accent: #c8452a;
+      --accent-ink: #fff;
+      --serif: "Fraunces", Georgia, "Times New Roman", serif;
+      --sans: "Instrument Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+      --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
       color-scheme: light;
     }
-    [data-theme="dark"] {
-      --bg: #0b1311;
-      --bg-grad-1: #0f2a25;
-      --bg-grad-2: #2a1a12;
-      --surface: #121d1a;
-      --surface-2: #182622;
-      --border: #24342f;
-      --text: #e7f0ed;
-      --muted: #93a6a1;
-      --accent: #2dd4bf;
-      --accent-2: #14b8a6;
-      --accent-soft: #123b35;
-      --fire: #fb923c;
-      --fire-soft: #3a2214;
-      --neg: #fb7185;
-      --neg-soft: #3b1720;
-      --shadow: 0 1px 2px rgba(0,0,0,.3), 0 8px 24px -8px rgba(0,0,0,.5);
-      --shadow-lg: 0 2px 4px rgba(0,0,0,.3), 0 24px 48px -16px rgba(0,0,0,.7);
-      color-scheme: dark;
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --paper: #171513;
+        --paper-2: #211e1a;
+        --ticket: #24211c;
+        --ink: #ede6d8;
+        --ink-2: #c9c1b2;
+        --muted: #948b7c;
+        --rule: #3a352d;
+        --accent: #ee7a5c;
+        --accent-ink: #1a0e0a;
+        color-scheme: dark;
+      }
     }
 
     *, *::before, *::after { box-sizing: border-box; }
-    html { scroll-behavior: smooth; -webkit-text-size-adjust: 100%; }
+    html { -webkit-text-size-adjust: 100%; scroll-behavior: smooth; }
     body {
-      margin: 0;
-      font-family: var(--font);
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
+      margin: 0; background: var(--paper); color: var(--ink);
+      font-family: var(--sans); font-size: 17px; line-height: 1.55;
       -webkit-font-smoothing: antialiased;
-      transition: background .3s, color .3s;
-      padding-bottom: env(safe-area-inset-bottom);
     }
-    body::before {
-      content: "";
-      position: fixed; inset: 0;
-      background:
-        radial-gradient(60vw 50vh at 0% 0%, var(--bg-grad-1), transparent 70%),
-        radial-gradient(50vw 50vh at 100% 10%, var(--bg-grad-2), transparent 70%);
-      z-index: -1;
-      pointer-events: none;
+    button, input { font: inherit; color: inherit; }
+    ::selection { background: var(--accent); color: var(--accent-ink); }
+    :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
+    .tnum { font-variant-numeric: tabular-nums lining-nums; }
+
+    .page { max-width: 1120px; margin: 0 auto; padding: 0 28px; }
+    @media (max-width: 560px) { .page { padding: 0 20px; } body { font-size: 16px; } }
+
+    /* ---------- Masthead ---------- */
+    .mast {
+      display: flex; justify-content: space-between; align-items: baseline; gap: 16px;
+      padding: 22px 0 14px; border-bottom: 1px solid var(--ink);
+      font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2);
     }
-    button, input, select { font: inherit; color: inherit; }
-    :focus-visible { outline: 3px solid var(--accent-2); outline-offset: 2px; border-radius: 8px; }
-    .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0,0,0,0); white-space: nowrap; border: 0; }
-    .num { font-variant-numeric: tabular-nums; }
+    .mast b { font-weight: 600; color: var(--ink); }
+    @media (max-width: 560px) { .mast .r { display: none; } }
 
     /* ---------- Layout ---------- */
-    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
-    header.top {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 18px 0;
+    .layout {
+      display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px;
+      padding: 56px 0 72px;
     }
-    .brand { display: flex; align-items: center; gap: 10px; font-weight: 800; letter-spacing: -.02em; font-size: 1.1rem; text-decoration: none; color: inherit; }
-    .brand-logo {
-      width: 36px; height: 36px; border-radius: 11px;
-      display: grid; place-items: center;
-      background: linear-gradient(135deg, var(--accent), var(--fire));
-      color: #fff; font-size: 18px;
-      box-shadow: 0 6px 16px -6px var(--fire);
-    }
-    .top-actions { display: flex; gap: 8px; }
-    .icon-btn {
-      width: 40px; height: 40px; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--surface);
-      display: grid; place-items: center; cursor: pointer;
-      transition: transform .15s, background .2s;
-    }
-    .icon-btn:hover { transform: translateY(-1px); }
-    .icon-btn svg { width: 20px; height: 20px; }
+    @media (max-width: 900px) { .layout { grid-template-columns: 1fr; gap: 48px; padding: 36px 0 56px; } }
 
-    .hero { padding: 20px 0 32px; text-align: center; }
-    .hero h1 {
-      font-size: clamp(2rem, 5.5vw, 3.6rem);
-      line-height: 1.05; letter-spacing: -.035em; margin: 0 0 14px; font-weight: 800;
+    h1 {
+      font-family: var(--serif); font-weight: 400; font-variation-settings: "opsz" 144;
+      font-size: clamp(2.3rem, 5.6vw, 4.1rem); line-height: 1.02; letter-spacing: -.025em;
+      margin: 0 0 18px;
     }
-    .hero h1 .grad {
-      background: linear-gradient(90deg, var(--accent), var(--fire));
-      -webkit-background-clip: text; background-clip: text; color: transparent;
-    }
-    .hero p { color: var(--muted); max-width: 640px; margin: 0 auto; font-size: clamp(1rem, 2.2vw, 1.15rem); }
-    .chips { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; margin-top: 18px; }
-    .chip {
-      font-size: .82rem; font-weight: 600; padding: 6px 12px; border-radius: 999px;
-      background: var(--surface); border: 1px solid var(--border); color: var(--muted);
-    }
+    h1 em { font-style: italic; color: var(--accent); }
+    .lede { color: var(--ink-2); margin: 0 0 44px; max-width: 34em; }
 
-    .grid {
-      display: grid; gap: 24px;
-      grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr);
-      align-items: start;
-    }
-    @media (max-width: 920px) { .grid { grid-template-columns: 1fr; } }
-
-    .card {
-      background: var(--surface); border: 1px solid var(--border);
-      border-radius: var(--radius); box-shadow: var(--shadow);
-      padding: 24px;
-    }
-    @media (max-width: 520px) { .card { padding: 18px; border-radius: 18px; } .wrap { padding: 0 14px; } }
-
-    .step { display: flex; align-items: center; gap: 10px; margin: 0 0 14px; }
-    .step-n {
-      width: 26px; height: 26px; border-radius: 8px; flex: none;
-      display: grid; place-items: center; font-size: .8rem; font-weight: 800;
-      background: var(--accent-soft); color: var(--accent);
-    }
-    .step h2 { font-size: 1.05rem; margin: 0; letter-spacing: -.01em; }
-    .step .hint { margin-left: auto; font-size: .8rem; color: var(--muted); }
-    .section + .section { margin-top: 28px; padding-top: 24px; border-top: 1px dashed var(--border); }
-
-    /* ---------- Segmented / choice cards ---------- */
-    .seg { display: grid; gap: 10px; }
-    .seg.two { grid-template-columns: 1fr 1fr; }
-    .seg.three { grid-template-columns: repeat(3, 1fr); }
-    @media (max-width: 520px) { .seg.three { grid-template-columns: 1fr; } }
-    .choice { position: relative; }
-    .choice input { position: absolute; opacity: 0; pointer-events: none; }
-    .choice label {
+    .label {
       display: flex; align-items: center; gap: 12px;
-      padding: 14px; border-radius: var(--radius-sm);
-      border: 1.5px solid var(--border); background: var(--surface-2);
-      cursor: pointer; transition: border-color .2s, background .2s, transform .15s, box-shadow .2s;
-      height: 100%;
+      font-size: .74rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--muted);
+      margin: 0 0 16px;
+    }
+    .label::after { content: ""; flex: 1; height: 1px; background: var(--rule); }
+
+    /* ---------- Sentence form ---------- */
+    .sentence {
+      font-family: var(--serif); font-weight: 350; font-variation-settings: "opsz" 72;
+      font-size: clamp(1.6rem, 3.4vw, 2.3rem); line-height: 1.75; letter-spacing: -.01em;
+      margin: 0;
+    }
+    .blank {
+      display: inline-flex; align-items: baseline; gap: .18em; white-space: nowrap; cursor: text;
+      border-bottom: 2px solid var(--ink); padding: 0 .05em; line-height: 1.2;
+      transition: border-color .15s;
+    }
+    .blank:focus-within { border-color: var(--accent); }
+    .blank input {
+      border: 0; background: transparent; padding: 0; margin: 0; outline: none;
+      font-family: var(--serif); font-weight: 600; font-size: 1em; text-align: center;
+      font-variant-numeric: lining-nums; color: var(--ink);
+      width: 2.2ch; min-width: 1.6ch; caret-color: var(--accent);
+    }
+    .blank .u { font-size: .62em; color: var(--muted); font-family: var(--sans); font-weight: 500; }
+    .blank.bad { border-color: var(--accent); }
+    .blank.bad input { color: var(--accent); }
+
+    .sex { display: inline-flex; vertical-align: baseline; gap: 2px; position: relative; top: -.08em; white-space: nowrap; }
+    .sex input { position: absolute; opacity: 0; pointer-events: none; }
+    .sex label {
+      font-family: var(--serif); font-size: .9em; line-height: 1.25; cursor: pointer;
+      padding: .02em .38em .08em; border-radius: 999px; color: var(--muted);
+      transition: color .15s, background .15s;
       -webkit-tap-highlight-color: transparent;
     }
-    .choice label:hover { transform: translateY(-1px); }
-    .choice input:checked + label {
-      border-color: var(--accent); background: var(--accent-soft);
-      box-shadow: 0 0 0 3px color-mix(in srgb, var(--accent) 18%, transparent);
-    }
-    .choice input:focus-visible + label { outline: 3px solid var(--accent-2); outline-offset: 2px; }
-    .choice .ico { font-size: 1.5rem; line-height: 1; flex: none; }
-    .choice .t { font-weight: 700; display: block; }
-    .choice .d { font-size: .8rem; color: var(--muted); display: block; line-height: 1.35; }
-    .choice.vert label { flex-direction: column; align-items: flex-start; gap: 6px; }
-    .badge {
-      font-size: .66rem; font-weight: 800; text-transform: uppercase; letter-spacing: .06em;
-      padding: 3px 7px; border-radius: 6px; background: var(--fire-soft); color: var(--fire);
-    }
-    .choice input:disabled + label { opacity: .5; cursor: not-allowed; }
+    .sex label:hover { color: var(--ink); }
+    .sex input:checked + label { color: var(--paper); background: var(--ink); font-weight: 500; }
+    .sex input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: 2px; }
+    .sex .slash { color: var(--rule); align-self: center; font-size: .8em; }
 
-    /* ---------- Number + slider fields ---------- */
-    .fields { display: grid; gap: 18px; }
-    .field-head { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 8px; }
-    .field-head label { font-weight: 700; font-size: .95rem; }
-    .field-head .sub { font-size: .78rem; color: var(--muted); }
-    .stepper {
-      display: flex; align-items: center; gap: 8px;
-    }
-    .stepper button {
-      width: 44px; height: 44px; flex: none; border-radius: 12px;
-      border: 1px solid var(--border); background: var(--surface-2);
-      font-size: 1.3rem; font-weight: 700; cursor: pointer; line-height: 1;
-      transition: background .15s, transform .1s;
+    .msg { min-height: 1.5em; margin: 10px 0 0; font-size: .9rem; color: var(--accent); }
+
+    /* ---------- Activity ---------- */
+    .activity { margin-top: 40px; }
+    .acts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+    .acts li { border-bottom: 1px solid var(--rule); }
+    .acts input { position: absolute; opacity: 0; pointer-events: none; }
+    .acts label {
+      display: grid; grid-template-columns: 22px 1fr auto; gap: 16px; align-items: center;
+      padding: 15px 8px; cursor: pointer; transition: background .15s;
       -webkit-tap-highlight-color: transparent;
-      touch-action: manipulation;
     }
-    .stepper button:active { transform: scale(.94); background: var(--accent-soft); }
-    .num-input {
-      flex: 1; min-width: 0; position: relative;
+    .acts label:hover { background: var(--paper-2); }
+    .radio {
+      width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--muted);
+      display: grid; place-items: center; transition: border-color .15s;
     }
-    .num-input input {
-      width: 100%; height: 44px; border-radius: 12px; border: 1.5px solid var(--border);
-      background: var(--surface); text-align: center; font-size: 1.15rem; font-weight: 700;
-      padding: 0 46px 0 12px; font-variant-numeric: tabular-nums;
-      -moz-appearance: textfield; appearance: textfield;
-      transition: border-color .2s;
-    }
-    .num-input input::-webkit-outer-spin-button, .num-input input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
-    .num-input input:focus { border-color: var(--accent); outline: none; }
-    .num-input .unit {
-      position: absolute; right: 14px; top: 50%; transform: translateY(-50%);
-      font-size: .85rem; font-weight: 600; color: var(--muted); pointer-events: none;
-    }
-    .field.invalid .num-input input { border-color: var(--neg); background: var(--neg-soft); }
-    .err { color: var(--neg); font-size: .8rem; margin-top: 6px; min-height: 0; display: none; }
-    .field.invalid .err { display: block; }
+    .radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); transform: scale(0); transition: transform .18s cubic-bezier(.3,1.6,.5,1); }
+    .acts input:checked + label .radio { border-color: var(--accent); }
+    .acts input:checked + label .radio::after { transform: scale(1); }
+    .acts input:checked + label { background: var(--paper-2); }
+    .acts input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .act-t { display: block; font-weight: 500; color: var(--ink); line-height: 1.35; }
+    .act-d { display: block; font-size: .85rem; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+    .act-x { font-family: var(--mono); font-size: .8rem; color: var(--muted); }
+    .acts input:checked + label .act-x { color: var(--accent); }
 
-    input[type="range"] {
-      -webkit-appearance: none; appearance: none; width: 100%; height: 28px; background: transparent; margin-top: 6px; cursor: pointer;
-      --p: 50%;
+    /* ---------- Result ---------- */
+    .result { position: sticky; top: 28px; align-self: start; }
+    @media (max-width: 900px) { .result { position: static; } }
+    .result-card { border-top: 6px solid var(--ink); padding-top: 22px; transition: opacity .2s; }
+    .result-card.stale { opacity: .4; }
+    .big {
+      font-family: var(--serif); font-weight: 400; font-variation-settings: "opsz" 144;
+      font-size: clamp(4.4rem, 11vw, 6.6rem); line-height: .9; letter-spacing: -.045em;
+      margin: 6px 0 4px; display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap;
     }
-    input[type="range"]::-webkit-slider-runnable-track {
-      height: 6px; border-radius: 99px;
-      background: linear-gradient(90deg, var(--accent) var(--p), var(--border) var(--p));
-    }
-    input[type="range"]::-moz-range-track { height: 6px; border-radius: 99px; background: var(--border); }
-    input[type="range"]::-moz-range-progress { height: 6px; border-radius: 99px; background: var(--accent); }
-    input[type="range"]::-webkit-slider-thumb {
-      -webkit-appearance: none; width: 22px; height: 22px; border-radius: 50%;
-      background: #fff; border: 3px solid var(--accent); margin-top: -8px;
-      box-shadow: 0 2px 6px rgba(0,0,0,.2); transition: transform .15s;
-    }
-    input[type="range"]:active::-webkit-slider-thumb { transform: scale(1.15); }
-    input[type="range"]::-moz-range-thumb {
-      width: 18px; height: 18px; border-radius: 50%; background: #fff; border: 3px solid var(--accent);
-    }
+    .big small { font-family: var(--sans); font-size: 1rem; letter-spacing: 0; font-weight: 500; color: var(--ink-2); }
+    .explain { color: var(--ink-2); margin: 14px 0 0; max-width: 30em; }
+    .explain strong { color: var(--ink); font-weight: 600; }
 
-    details.more { margin-top: 4px; }
-    details.more summary {
-      cursor: pointer; list-style: none; font-weight: 600; font-size: .9rem; color: var(--accent);
-      display: inline-flex; align-items: center; gap: 6px;
+    .split { display: flex; height: 8px; margin: 24px 0 8px; gap: 3px; }
+    .split span { display: block; height: 100%; flex-basis: 0; transition: flex-grow .5s cubic-bezier(.2,.8,.2,1); }
+    .split .s1 { background: var(--ink); }
+    .split .s2 { background: var(--accent); }
+    .split-legend { display: flex; justify-content: space-between; font-size: .8rem; color: var(--muted); }
+    .split-legend i { display: inline-block; width: 8px; height: 8px; vertical-align: 1px; }
+
+    .goals { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 32px; border-top: 1px solid var(--rule); }
+    .goal { padding: 14px 12px 0 0; min-width: 0; }
+    .goal + .goal { padding-left: 14px; border-left: 1px solid var(--rule); }
+    .goal .g-t { font-size: .78rem; color: var(--muted); line-height: 1.3; min-height: 2.6em; }
+    .goal .g-v { font-family: var(--serif); font-size: clamp(1.35rem, 4.6vw, 1.7rem); font-weight: 500; letter-spacing: -.02em; line-height: 1.1; margin-top: 4px; }
+    .goal .g-s { font-size: .75rem; color: var(--muted); margin-top: 2px; }
+    .goal.mid .g-v { color: var(--accent); }
+    .warn { font-size: .85rem; color: var(--accent); margin: 14px 0 0; }
+
+    .jump { display: inline-flex; gap: 8px; align-items: center; margin-top: 28px; color: var(--ink); font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
+    .jump:hover { color: var(--accent); border-color: var(--accent); }
+
+    /* ---------- Receipt section ---------- */
+    .how { border-top: 1px solid var(--ink); padding: 56px 0 72px; }
+    .how-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; margin-bottom: 44px; }
+    .how-head h2 {
+      font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4.4vw, 3rem); line-height: 1.05; letter-spacing: -.02em; margin: 0;
     }
-    details.more summary::-webkit-details-marker { display: none; }
-    details.more summary::before { content: "+"; font-weight: 800; width: 1em; text-align: center; }
-    details.more[open] summary::before { content: "−"; }
-    details.more .inner { margin-top: 14px; }
+    .how-head h2 em { font-style: italic; }
+    .how-head p { color: var(--ink-2); margin: 0; align-self: end; }
+    @media (max-width: 900px) { .how-head { grid-template-columns: 1fr; gap: 14px; } }
 
-    /* Activity list */
-    .act-list { display: grid; gap: 8px; }
-    .act-list .choice label { padding: 12px 14px; }
-    .act-list .factor {
-      margin-left: auto; font-family: var(--mono); font-size: .85rem; font-weight: 600;
-      padding: 4px 8px; border-radius: 8px; background: var(--surface); border: 1px solid var(--border);
+    .how-body { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 72px; align-items: start; }
+    @media (max-width: 900px) { .how-body { grid-template-columns: 1fr; gap: 48px; } }
+
+    .ticket {
+      --zz: 8px;
+      background: var(--ticket); color: var(--ink);
+      font-family: var(--mono); font-size: .92rem; line-height: 1.5;
+      padding: 34px 30px 36px; position: relative;
+      box-shadow: 0 18px 40px -24px rgba(40, 30, 10, .45);
+      transform: rotate(-.6deg);
+      max-width: 480px; justify-self: center; width: 100%;
     }
-    .bars { display: flex; gap: 2px; align-items: flex-end; height: 18px; flex: none; }
-    .bars i { width: 4px; border-radius: 2px; background: var(--border); display: block; }
-    .bars i.on { background: var(--fire); }
-
-    /* ---------- Results ---------- */
-    .results { position: sticky; top: 16px; }
-    @media (max-width: 920px) { .results { position: static; } }
-    .res-hero {
-      border-radius: var(--radius); padding: 24px; color: #fff; position: relative; overflow: hidden;
-      background: linear-gradient(135deg, #0f766e 0%, #0d9488 45%, #f97316 130%);
-      box-shadow: var(--shadow-lg);
+    .ticket::before, .ticket::after {
+      content: ""; position: absolute; left: 0; right: 0; height: var(--zz);
+      background-size: calc(var(--zz) * 2) var(--zz); background-repeat: repeat-x;
     }
-    .res-hero::after {
-      content: ""; position: absolute; width: 260px; height: 260px; right: -80px; top: -100px;
-      border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.22), transparent 65%);
+    .ticket::before { top: calc(var(--zz) * -1); background-image: conic-gradient(from 135deg at 50% 0, var(--ticket) 90deg, transparent 0); }
+    .ticket::after { bottom: calc(var(--zz) * -1); background-image: conic-gradient(from -45deg at 50% 100%, var(--ticket) 90deg, transparent 0); }
+    @media (max-width: 560px) { .ticket { padding: 28px 18px 30px; font-size: .82rem; transform: none; } }
+
+    .t-head { text-align: center; text-transform: uppercase; letter-spacing: .14em; font-size: .78em; color: var(--muted); }
+    .t-head b { display: block; color: var(--ink); font-weight: 500; font-size: 1.15em; letter-spacing: .2em; margin-bottom: 4px; }
+    .t-rule { border: 0; border-top: 1px dashed var(--muted); margin: 14px 0; opacity: .7; }
+    .t-rule.double { border-top: 3px double var(--ink); opacity: 1; }
+    .row { display: flex; align-items: baseline; gap: 6px; padding: 2px 4px; margin: 0 -4px; border-radius: 3px; transition: background .15s; }
+    .row .k { white-space: nowrap; }
+    .row .k sup { font-size: .7em; color: var(--accent); margin-right: 4px; }
+    .row .dots { flex: 1; border-bottom: 1px dotted var(--muted); transform: translateY(-4px); min-width: 12px; opacity: .7; }
+    .row .v { white-space: nowrap; text-align: right; }
+    .line .sub { display: block; color: var(--muted); font-size: .88em; padding: 0 0 8px 1.1em; }
+    .row.neg .v { color: var(--accent); }
+    .row.total { font-weight: 500; font-size: 1.05em; }
+    .row.grand { font-size: 1.25em; font-weight: 500; }
+    .row.grand .v { color: var(--accent); }
+    .row.hl { background: color-mix(in srgb, var(--accent) 14%, transparent); }
+    .t-foot { text-align: center; color: var(--muted); font-size: .78em; margin-top: 18px; letter-spacing: .06em; }
+
+    .notes { list-style: none; margin: 0; padding: 0; }
+    .notes li {
+      display: grid; grid-template-columns: 34px 1fr; gap: 6px; padding: 16px 0; border-top: 1px solid var(--rule);
     }
-    .res-label { font-size: .8rem; font-weight: 700; text-transform: uppercase; letter-spacing: .08em; opacity: .85; }
-    .res-big { font-size: clamp(2.6rem, 8vw, 3.6rem); font-weight: 800; letter-spacing: -.04em; line-height: 1; margin: 6px 0 2px; }
-    .res-big small { font-size: 1rem; font-weight: 600; letter-spacing: 0; opacity: .85; margin-left: 4px; }
-    .res-sub { font-size: .9rem; opacity: .9; }
-    .res-split { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 20px; position: relative; z-index: 1; }
-    .res-box {
-      background: rgba(255,255,255,.14); border: 1px solid rgba(255,255,255,.22);
-      border-radius: 14px; padding: 12px 14px; backdrop-filter: blur(6px);
+    .notes li:last-child { border-bottom: 1px solid var(--rule); }
+    .notes .n { font-family: var(--serif); font-style: italic; font-size: 1.3rem; color: var(--accent); line-height: 1.2; }
+    .notes h3 { font-size: 1rem; font-weight: 600; margin: 0 0 2px; transition: color .15s; }
+    .notes p { margin: 0; color: var(--ink-2); font-size: .95rem; }
+    .notes li.hl h3 { color: var(--accent); }
+    .notes b { color: var(--ink); font-weight: 600; }
+
+    /* ---------- Fine print ---------- */
+    .fine {
+      border-top: 1px solid var(--ink); padding: 40px 0 56px;
+      display: grid; grid-template-columns: repeat(3, 1fr); gap: 40px;
     }
-    .res-box .v { font-size: 1.5rem; font-weight: 800; letter-spacing: -.02em; }
-    .res-box .v small { font-size: .78rem; font-weight: 600; opacity: .8; }
-    .res-box .k { font-size: .78rem; opacity: .9; font-weight: 600; }
+    @media (max-width: 900px) { .fine { grid-template-columns: 1fr; gap: 26px; } }
+    .fine h4 { font-family: var(--serif); font-weight: 500; font-size: 1.2rem; margin: 0 0 6px; }
+    .fine p { margin: 0; color: var(--ink-2); font-size: .92rem; }
+    footer { border-top: 1px solid var(--rule); padding: 18px 0 100px; font-size: .8rem; color: var(--muted); display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; }
+    @media (min-width: 901px) { footer { padding-bottom: 28px; } }
 
-    .energy-bar { margin-top: 18px; position: relative; z-index: 1; }
-    .energy-track { display: flex; height: 12px; border-radius: 99px; overflow: hidden; background: rgba(255,255,255,.2); }
-    .energy-track span { display: block; height: 100%; transition: width .6s cubic-bezier(.2,.8,.2,1); }
-    .energy-legend { display: flex; justify-content: space-between; font-size: .75rem; margin-top: 6px; opacity: .92; }
-
-    .mini-title { font-size: .8rem; font-weight: 800; letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 0 0 12px; }
-
-    .goals { display: grid; grid-template-columns: repeat(2, 1fr); gap: 8px; }
-    .goals .choice label { flex-direction: column; align-items: flex-start; gap: 2px; padding: 12px; }
-    .goals .kc { font-size: 1.2rem; font-weight: 800; letter-spacing: -.02em; }
-    .goals .kc small { font-size: .72rem; font-weight: 600; color: var(--muted); }
-
-    .macros { display: grid; grid-template-columns: 120px minmax(0, 1fr); gap: 18px; align-items: center; margin-top: 4px; }
-    .donut {
-      width: 120px; height: 120px; border-radius: 50%; position: relative;
-      background: conic-gradient(var(--c-prot) 0 33%, var(--c-carb) 0 66%, var(--c-fat) 0 100%);
-      transition: background .4s;
+    /* ---------- Mobile bottom bar ---------- */
+    .bar {
+      position: fixed; left: 0; right: 0; bottom: 0; z-index: 20;
+      display: none; align-items: center; justify-content: space-between; gap: 12px;
+      padding: 12px 20px calc(12px + env(safe-area-inset-bottom));
+      background: var(--ink); color: var(--paper); text-decoration: none;
+      transform: translateY(100%); transition: transform .3s cubic-bezier(.2,.8,.2,1);
     }
-    .donut::after {
-      content: ""; position: absolute; inset: 18px; border-radius: 50%; background: var(--surface);
-    }
-    .donut .center { position: absolute; inset: 0; display: grid; place-items: center; z-index: 1; text-align: center; font-weight: 800; font-size: 1rem; line-height: 1.1; }
-    .donut .center small { display: block; font-size: .68rem; font-weight: 600; color: var(--muted); }
-    .macro-row { display: flex; align-items: center; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: .92rem; }
-    .macro-row:last-child { border-bottom: 0; }
-    .dot { width: 10px; height: 10px; border-radius: 3px; flex: none; }
-    .macro-row b { margin-left: auto; font-variant-numeric: tabular-nums; }
-    .macro-row .pct { color: var(--muted); font-size: .8rem; width: 38px; text-align: right; }
-    @media (max-width: 400px) { .macros { grid-template-columns: 96px minmax(0, 1fr); gap: 12px; } .donut { width: 96px; height: 96px; } .donut::after { inset: 14px; } .macro-row { font-size: .85rem; gap: 8px; } }
-    @media (max-width: 330px) { .macros { grid-template-columns: 1fr; justify-items: center; } .macros > div:last-child { width: 100%; } }
-
-    .note {
-      font-size: .8rem; color: var(--muted); background: var(--surface-2);
-      border-radius: 12px; padding: 10px 12px; margin-top: 14px; display: flex; gap: 8px;
-    }
-    .warn { background: var(--fire-soft); color: var(--text); }
-
-    .actions { display: flex; gap: 8px; margin-top: 16px; flex-wrap: wrap; }
-    .btn {
-      display: inline-flex; align-items: center; gap: 8px; justify-content: center;
-      height: 42px; padding: 0 16px; border-radius: 12px; font-weight: 700; font-size: .9rem;
-      border: 1px solid var(--border); background: var(--surface); cursor: pointer;
-      transition: transform .15s, background .2s; text-decoration: none; color: inherit;
-    }
-    .btn:hover { transform: translateY(-1px); }
-    .btn.primary { background: var(--accent); color: #fff; border-color: transparent; }
-    [data-theme="dark"] .btn.primary { color: #062420; }
-    .btn svg { width: 16px; height: 16px; }
-
-    /* ---------- Breakdown ---------- */
-    .block { margin-top: 32px; }
-    .block-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
-    .block-head h2 { font-size: clamp(1.4rem, 3.4vw, 1.9rem); letter-spacing: -.03em; margin: 0; }
-    .block-head p { margin: 4px 0 0; color: var(--muted); }
-
-    .formula-display {
-      font-family: var(--mono); font-size: clamp(.95rem, 2.6vw, 1.25rem); font-weight: 600;
-      background: var(--surface-2); border: 1px solid var(--border); border-radius: 14px;
-      padding: 16px 18px; overflow-x: auto; white-space: nowrap; line-height: 1.6;
-    }
-    .formula-display .tk { padding: 2px 6px; border-radius: 6px; transition: background .2s, box-shadow .2s; }
-    .formula-display .tk.hl { box-shadow: 0 0 0 2px currentColor; }
-    .formula-display .op { color: var(--muted); padding: 0 4px; }
-    .formula-legend { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 10px; font-size: .82rem; color: var(--muted); }
-    .formula-legend span { display: inline-flex; gap: 6px; align-items: center; }
-
-    .bd-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 24px; margin-top: 20px; }
-    @media (max-width: 920px) { .bd-grid { grid-template-columns: 1fr; } }
-
-    .terms { display: grid; gap: 8px; }
-    .term {
-      display: grid; grid-template-columns: 6px 1fr auto; gap: 12px; align-items: center;
-      padding: 12px 14px 12px 0; border-radius: 14px; background: var(--surface-2); border: 1px solid var(--border);
-      transition: transform .2s, box-shadow .2s;
-      cursor: default;
-    }
-    .term:hover, .term.hl { transform: translateX(3px); box-shadow: var(--shadow); }
-    .term .stripe { height: 100%; min-height: 40px; border-radius: 0 6px 6px 0; }
-    .term .what { font-weight: 700; font-size: .95rem; }
-    .term .why { font-size: .8rem; color: var(--muted); line-height: 1.35; }
-    .term .calc { font-family: var(--mono); font-size: .82rem; color: var(--muted); margin-top: 2px; }
-    .term .val { font-family: var(--mono); font-weight: 700; font-size: 1.05rem; text-align: right; white-space: nowrap; }
-    .term .val.pos { color: var(--accent); }
-    .term .val.neg { color: var(--neg); }
-
-    .eq-line {
-      display: flex; align-items: center; justify-content: space-between; gap: 12px;
-      padding: 14px 16px; border-radius: 14px; margin-top: 8px; font-weight: 700;
-    }
-    .eq-line.tmb { background: var(--accent-soft); color: var(--accent); }
-    .eq-line.get { background: var(--fire-soft); color: var(--fire); }
-    .eq-line .mono { font-family: var(--mono); font-size: 1.1rem; }
-    .eq-line .lbl small { display: block; font-weight: 500; font-size: .78rem; color: var(--muted); }
-
-    .waterfall { display: grid; gap: 10px; }
-    .wf-row { display: grid; grid-template-columns: 92px 1fr; gap: 10px; align-items: center; font-size: .82rem; }
-    .wf-row .n { color: var(--muted); font-weight: 600; text-align: right; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-    .wf-track { position: relative; height: 26px; background: var(--surface-2); border-radius: 8px; overflow: hidden; }
-    .wf-bar {
-      position: absolute; top: 3px; bottom: 3px; border-radius: 6px;
-      transition: left .6s cubic-bezier(.2,.8,.2,1), width .6s cubic-bezier(.2,.8,.2,1);
-      display: flex; align-items: center; padding: 0 6px; color: #fff; font-family: var(--mono); font-size: .72rem; font-weight: 700;
-      white-space: nowrap; overflow: hidden;
-    }
-    .wf-zero { position: absolute; top: 0; bottom: 0; width: 1px; background: var(--muted); opacity: .4; }
-
-    /* ---------- Comparison ---------- */
-    .cmp { display: grid; gap: 14px; }
-    .cmp-row { display: grid; grid-template-columns: 150px 1fr 80px; gap: 12px; align-items: center; }
-    @media (max-width: 520px) { .cmp-row { grid-template-columns: 1fr 70px; } .cmp-row .cmp-track { grid-column: 1 / -1; grid-row: 2; } }
-    .cmp-name { font-weight: 700; font-size: .92rem; }
-    .cmp-name small { display: block; font-weight: 500; font-size: .75rem; color: var(--muted); }
-    .cmp-track { height: 14px; background: var(--surface-2); border-radius: 99px; overflow: hidden; }
-    .cmp-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--accent-2), var(--accent)); transition: width .6s cubic-bezier(.2,.8,.2,1); }
-    .cmp-row.active .cmp-fill { background: linear-gradient(90deg, var(--fire), #ea580c); }
-    .cmp-val { font-weight: 800; text-align: right; font-variant-numeric: tabular-nums; }
-    .cmp-row.na { opacity: .5; }
-
-    /* ---------- FAQ ---------- */
-    .faq { display: grid; gap: 10px; }
-    .faq details {
-      background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 0 18px;
-    }
-    .faq summary {
-      cursor: pointer; list-style: none; padding: 16px 0; font-weight: 700;
-      display: flex; justify-content: space-between; align-items: center; gap: 12px;
-    }
-    .faq summary::-webkit-details-marker { display: none; }
-    .faq summary::after { content: "+"; font-size: 1.3rem; color: var(--accent); transition: transform .2s; }
-    .faq details[open] summary::after { transform: rotate(45deg); }
-    .faq details p, .faq details ul { margin: 0 0 16px; color: var(--muted); }
-    .faq details ul { padding-left: 18px; }
-
-    footer { text-align: center; color: var(--muted); font-size: .82rem; padding: 40px 0 120px; }
-    @media (min-width: 921px) { footer { padding-bottom: 40px; } }
-
-    /* ---------- Mobile sticky bar ---------- */
-    .dock {
-      position: fixed; left: 12px; right: 12px; bottom: calc(12px + env(safe-area-inset-bottom));
-      z-index: 50; display: none; align-items: center; gap: 12px;
-      padding: 10px 10px 10px 16px; border-radius: 18px;
-      background: color-mix(in srgb, var(--text) 92%, transparent); color: var(--bg);
-      box-shadow: var(--shadow-lg); backdrop-filter: blur(10px);
-      transform: translateY(140%); transition: transform .35s cubic-bezier(.2,.8,.2,1);
-    }
-    .dock.show { transform: translateY(0); }
-    @media (max-width: 920px) { .dock { display: flex; } }
-    .dock .d-k { font-size: .7rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; opacity: .7; }
-    .dock .d-v { font-size: 1.15rem; font-weight: 800; letter-spacing: -.02em; }
-    .dock .sep { width: 1px; align-self: stretch; background: currentColor; opacity: .2; }
-    .dock a {
-      margin-left: auto; background: var(--fire); color: #fff; text-decoration: none; font-weight: 700; font-size: .88rem;
-      padding: 10px 14px; border-radius: 12px; white-space: nowrap;
-    }
-
-    .toast {
-      position: fixed; left: 50%; top: 20px; transform: translate(-50%, calc(-100% - 40px)); visibility: hidden;
-      background: var(--text); color: var(--bg); padding: 10px 16px; border-radius: 12px; font-weight: 600; font-size: .9rem;
-      z-index: 60; transition: transform .3s; box-shadow: var(--shadow-lg);
-    }
-    .toast.show { transform: translate(-50%, 0); visibility: visible; }
-
-    .pulse { animation: pulse .5s ease; }
-    @keyframes pulse { 0% { transform: scale(1); } 40% { transform: scale(1.035); } 100% { transform: scale(1); } }
-    .fade-in { animation: fadeIn .5s ease both; }
-    @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+    .bar.show { transform: none; }
+    @media (max-width: 900px) { .bar { display: flex; } }
+    .bar .bv { font-family: var(--serif); font-size: 1.5rem; letter-spacing: -.02em; line-height: 1; }
+    .bar .bv small { font-family: var(--sans); font-size: .8rem; opacity: .7; margin-left: 4px; letter-spacing: 0; }
+    .bar .bl { font-size: .85rem; opacity: .8; }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
+      *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
     }
     @media print {
-      body::before, .dock, .top-actions, .actions, .toast, .faq, .hero .chips { display: none !important; }
-      .grid, .bd-grid { grid-template-columns: 1fr 1fr; }
-      .card { box-shadow: none; break-inside: avoid; }
-      .results { position: static; }
+      .bar, .jump { display: none !important; }
+      .ticket { transform: none; box-shadow: none; border: 1px solid #999; }
+      .result { position: static; }
     }
   </style>
 </head>
 <body>
-  <div class="wrap">
-    <header class="top">
-      <a class="brand" href="#">
-        <span class="brand-logo" aria-hidden="true">🔥</span>
-        Calculadora TMB
-      </a>
-      <div class="top-actions">
-        <button class="icon-btn" id="themeBtn" type="button" aria-label="Cambiar tema claro/oscuro" title="Cambiar tema">
-          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
-        </button>
-      </div>
+  <div class="page">
+    <header class="mast">
+      <span><b>Calculadora TMB</b> &nbsp;·&nbsp; Metabolismo basal</span>
+      <span class="r">Fórmula Mifflin-St Jeor</span>
     </header>
 
-    <section class="hero">
-      <h1>¿Cuánta energía <span class="grad">quema tu cuerpo</span> cada día?</h1>
-      <p>Calcula tu metabolismo basal y tu gasto calórico diario al instante, y entiende de dónde sale cada número con la fórmula desglosada paso a paso.</p>
-      <div class="chips">
-        <span class="chip">⚡ Resultado en tiempo real</span>
-        <span class="chip">🧮 3 fórmulas científicas</span>
-        <span class="chip">🔒 Tus datos no salen de tu dispositivo</span>
-      </div>
-    </section>
-
     <main>
-      <div class="grid">
-        <!-- ============ INPUTS ============ -->
-        <form class="card" id="form" novalidate autocomplete="off">
-          <div class="section">
-            <div class="step"><span class="step-n">1</span><h2>Sobre ti</h2></div>
-            <div class="seg two" role="radiogroup" aria-label="Sexo">
-              <div class="choice">
-                <input type="radio" name="sexo" id="sexo-h" value="h" checked />
-                <label for="sexo-h"><span class="ico" aria-hidden="true">♂️</span><span><span class="t">Hombre</span></span></label>
-              </div>
-              <div class="choice">
-                <input type="radio" name="sexo" id="sexo-m" value="m" />
-                <label for="sexo-m"><span class="ico" aria-hidden="true">♀️</span><span><span class="t">Mujer</span></span></label>
-              </div>
+      <div class="layout">
+        <!-- ============ INPUT ============ -->
+        <section aria-labelledby="t">
+          <h1 id="t">¿Cuánta energía <em>gastas</em> al día?</h1>
+          <p class="lede">Completa la frase con tus datos. El resultado se actualiza al momento y, más abajo, te explicamos de dónde sale cada número.</p>
+
+          <p class="label">Tus datos</p>
+          <form id="form" novalidate autocomplete="off" onsubmit="return false">
+            <p class="sentence">
+              Soy
+              <span class="sex" role="radiogroup" aria-label="Sexo"><input type="radio" name="sexo" id="s-m" value="m" /><label for="s-m">mujer</label><span class="slash" aria-hidden="true">/</span><input type="radio" name="sexo" id="s-h" value="h" /><label for="s-h">hombre</label></span>,
+              tengo
+              <span class="blank" data-key="edad"><input id="edad" inputmode="numeric" aria-label="Edad en años" maxlength="3" /><span class="u">años</span></span>,
+              peso
+              <span class="blank" data-key="peso"><input id="peso" inputmode="decimal" aria-label="Peso en kilos" maxlength="5" /><span class="u">kg</span></span>
+              y mido
+              <span class="blank" data-key="altura"><input id="altura" inputmode="numeric" aria-label="Altura en centímetros" maxlength="3" /><span class="u">cm</span></span>.
+            </p>
+            <p class="msg" id="msg" role="alert"></p>
+
+            <div class="activity">
+              <p class="label">Y en un día normal…</p>
+              <ul class="acts" id="acts" role="radiogroup" aria-label="Nivel de actividad"></ul>
             </div>
+          </form>
+        </section>
 
-            <div class="fields" style="margin-top:18px">
-              <div class="field" data-key="edad">
-                <div class="field-head"><label for="edad">Edad</label><span class="sub">15 – 100 años</span></div>
-                <div class="stepper">
-                  <button type="button" data-step="-1" aria-label="Restar 1 año">−</button>
-                  <div class="num-input"><input id="edad" type="number" inputmode="numeric" min="15" max="100" step="1" /><span class="unit">años</span></div>
-                  <button type="button" data-step="1" aria-label="Sumar 1 año">+</button>
-                </div>
-                <input type="range" min="15" max="100" step="1" aria-label="Edad (deslizador)" tabindex="-1" />
-                <div class="err" role="alert">Introduce una edad entre 15 y 100 años.</div>
-              </div>
+        <!-- ============ RESULT ============ -->
+        <aside class="result" id="resultado" aria-labelledby="rt">
+          <div class="result-card" id="card">
+            <p class="label" id="rt">Gastas al día</p>
+            <div class="big tnum" aria-live="polite" aria-atomic="true"><span id="get">0</span><small>kcal</small></div>
+            <p class="explain" id="explain"></p>
 
-              <div class="field" data-key="peso">
-                <div class="field-head"><label for="peso">Peso</label><span class="sub">30 – 250 kg</span></div>
-                <div class="stepper">
-                  <button type="button" data-step="-0.5" aria-label="Restar medio kilo">−</button>
-                  <div class="num-input"><input id="peso" type="number" inputmode="decimal" min="30" max="250" step="0.1" /><span class="unit">kg</span></div>
-                  <button type="button" data-step="0.5" aria-label="Sumar medio kilo">+</button>
-                </div>
-                <input type="range" min="30" max="250" step="0.5" aria-label="Peso (deslizador)" tabindex="-1" />
-                <div class="err" role="alert">Introduce un peso entre 30 y 250 kg.</div>
-              </div>
+            <div class="split" aria-hidden="true"><span class="s1" id="s1"></span><span class="s2" id="s2"></span></div>
+            <div class="split-legend"><span><i style="background:var(--ink);margin-right:6px"></i>En reposo</span><span>Moviéndote<i style="background:var(--accent);margin-left:6px"></i></span></div>
 
-              <div class="field" data-key="altura">
-                <div class="field-head"><label for="altura">Altura</label><span class="sub">120 – 230 cm</span></div>
-                <div class="stepper">
-                  <button type="button" data-step="-1" aria-label="Restar 1 centímetro">−</button>
-                  <div class="num-input"><input id="altura" type="number" inputmode="numeric" min="120" max="230" step="1" /><span class="unit">cm</span></div>
-                  <button type="button" data-step="1" aria-label="Sumar 1 centímetro">+</button>
-                </div>
-                <input type="range" min="120" max="230" step="1" aria-label="Altura (deslizador)" tabindex="-1" />
-                <div class="err" role="alert">Introduce una altura entre 120 y 230 cm.</div>
-              </div>
-
-              <details class="more" id="moreGrasa">
-                <summary>¿Conoces tu % de grasa corporal? (opcional)</summary>
-                <div class="inner">
-                  <div class="field" data-key="grasa" data-optional="1">
-                    <div class="field-head"><label for="grasa">Grasa corporal</label><span class="sub">Activa Katch-McArdle</span></div>
-                    <div class="stepper">
-                      <button type="button" data-step="-1" aria-label="Restar 1 por ciento">−</button>
-                      <div class="num-input"><input id="grasa" type="number" inputmode="decimal" min="3" max="60" step="0.5" placeholder="—" /><span class="unit">%</span></div>
-                      <button type="button" data-step="1" aria-label="Sumar 1 por ciento">+</button>
-                    </div>
-                    <input type="range" min="3" max="60" step="0.5" aria-label="Grasa corporal (deslizador)" tabindex="-1" />
-                    <div class="err" role="alert">Introduce un porcentaje entre 3 y 60 %, o déjalo vacío.</div>
-                  </div>
-                </div>
-              </details>
+            <div class="goals">
+              <div class="goal"><div class="g-t">Para bajar de peso</div><div class="g-v tnum" id="g1">0</div><div class="g-s">≈ −0,5 kg/semana</div></div>
+              <div class="goal mid"><div class="g-t">Para mantenerte</div><div class="g-v tnum" id="g2">0</div><div class="g-s">kcal al día</div></div>
+              <div class="goal"><div class="g-t">Para ganar músculo</div><div class="g-v tnum" id="g3">0</div><div class="g-s">entrenando</div></div>
             </div>
-          </div>
+            <p class="warn" id="warn" hidden></p>
 
-          <div class="section">
-            <div class="step"><span class="step-n">2</span><h2>Nivel de actividad</h2><span class="hint">Multiplica tu TMB</span></div>
-            <div class="act-list" role="radiogroup" aria-label="Nivel de actividad" id="actList"></div>
-          </div>
-
-          <div class="section">
-            <div class="step"><span class="step-n">3</span><h2>Fórmula</h2></div>
-            <div class="seg three" role="radiogroup" aria-label="Fórmula" id="formulaList"></div>
-          </div>
-        </form>
-
-        <!-- ============ RESULTS ============ -->
-        <aside class="results" id="resultados" aria-labelledby="res-title">
-          <div class="res-hero" id="resHero">
-            <h2 class="sr-only" id="res-title">Resultados</h2>
-            <div class="res-label">Gasto energético diario (GET)</div>
-            <div class="res-big num" aria-live="polite"><span id="outGet">0</span><small>kcal/día</small></div>
-            <div class="res-sub" id="outGetSub">Lo que gastas en un día con tu actividad</div>
-
-            <div class="res-split">
-              <div class="res-box">
-                <div class="k">Metabolismo basal (TMB)</div>
-                <div class="v num"><span id="outTmb">0</span> <small>kcal</small></div>
-              </div>
-              <div class="res-box">
-                <div class="k">Por actividad</div>
-                <div class="v num">+<span id="outAct">0</span> <small>kcal</small></div>
-              </div>
-            </div>
-
-            <div class="energy-bar" aria-hidden="true">
-              <div class="energy-track">
-                <span id="barTmb" style="background:#fff"></span>
-                <span id="barAct" style="background:#fed7aa"></span>
-              </div>
-              <div class="energy-legend"><span>■ Basal <b id="pctTmb">–</b></span><span>Actividad <b id="pctAct">–</b> ■</span></div>
-            </div>
-          </div>
-
-          <div class="card" style="margin-top:16px">
-            <p class="mini-title">Tu objetivo</p>
-            <div class="goals" role="radiogroup" aria-label="Objetivo" id="goalList"></div>
-            <div id="goalWarn"></div>
-
-            <p class="mini-title" style="margin-top:22px">Reparto de macros orientativo</p>
-            <div class="macros">
-              <div class="donut" id="donut"><div class="center"><span><span id="donutKcal">0</span><small>kcal</small></span></div></div>
-              <div>
-                <div class="macro-row"><span class="dot" style="background:var(--c-prot)"></span>Proteína <b><span id="mProt">0</span> g</b><span class="pct" id="pProt"></span></div>
-                <div class="macro-row"><span class="dot" style="background:var(--c-carb)"></span>Carbohidratos <b><span id="mCarb">0</span> g</b><span class="pct" id="pCarb"></span></div>
-                <div class="macro-row"><span class="dot" style="background:var(--c-fat)"></span>Grasas <b><span id="mFat">0</span> g</b><span class="pct" id="pFat"></span></div>
-              </div>
-            </div>
-
-            <div class="actions">
-              <button class="btn primary" type="button" id="shareBtn">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/></svg>
-                Compartir
-              </button>
-              <a class="btn" href="#desglose">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16M4 12h10M4 17h6"/></svg>
-                Ver la fórmula
-              </a>
-              <button class="btn" type="button" id="resetBtn" aria-label="Restablecer valores">
-                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
-                Reiniciar
-              </button>
-            </div>
+            <a class="jump" href="#como">Ver cómo se calcula ↓</a>
           </div>
         </aside>
       </div>
 
-      <!-- ============ BREAKDOWN ============ -->
-      <section class="block" id="desglose">
-        <div class="block-head">
-          <div>
-            <h2>La fórmula, desglosada</h2>
-            <p>Así se construye tu resultado con <b id="bdName">—</b>, término a término.</p>
-          </div>
+      <!-- ============ HOW ============ -->
+      <section class="how" id="como" aria-labelledby="ht">
+        <div class="how-head">
+          <h2 id="ht">Cómo sale <em>tu</em> número</h2>
+          <p>Es una suma sencilla. Cada línea del tique es una parte de la fórmula, ya con tus datos. Pasa el dedo o el ratón por una línea para ver qué significa.</p>
         </div>
 
-        <div class="card">
-          <p class="mini-title">Fórmula general</p>
-          <div class="formula-display" id="formulaDisplay"></div>
-          <div class="formula-legend" id="formulaLegend"></div>
-
-          <div class="bd-grid">
-            <div>
-              <p class="mini-title" style="margin-top:4px">Con tus datos</p>
-              <div class="terms" id="terms"></div>
-              <div class="eq-line tmb">
-                <span class="lbl">= TMB<small>Energía en reposo absoluto</small></span>
-                <span class="mono num" id="bdTmb">0 kcal</span>
-              </div>
-              <div class="eq-line get">
-                <span class="lbl">× <span id="bdFactor">1.2</span> actividad<small id="bdFactorName">—</small></span>
-                <span class="mono num" id="bdGet">0 kcal</span>
-              </div>
-            </div>
-            <div>
-              <p class="mini-title" style="margin-top:4px">Cuánto aporta cada término</p>
-              <div class="waterfall" id="waterfall"></div>
-              <div class="note" id="bdNote"></div>
-            </div>
-          </div>
+        <div class="how-body">
+          <div class="ticket" id="ticket" aria-label="Desglose del cálculo"></div>
+          <ol class="notes" id="notes"></ol>
         </div>
       </section>
 
-      <!-- ============ COMPARISON ============ -->
-      <section class="block" id="comparar">
-        <div class="block-head">
-          <div>
-            <h2>Comparativa de fórmulas</h2>
-            <p>Cada ecuación estima de forma distinta. Así varía tu TMB según cuál uses.</p>
-          </div>
+      <section class="fine" aria-label="Notas">
+        <div>
+          <h4>¿Qué es el metabolismo basal?</h4>
+          <p>Es lo que tu cuerpo quema sin moverte: respirar, mantener la temperatura, que el corazón lata. Es la mayor parte de lo que gastas al día, aunque no hagas nada.</p>
         </div>
-        <div class="card">
-          <div class="cmp" id="cmp"></div>
-          <div class="note">💡 Si las cifras difieren mucho, la media suele ser una buena referencia. Ninguna fórmula sustituye a una calorimetría indirecta.</div>
+        <div>
+          <h4>¿Por qué esta fórmula?</h4>
+          <p>Usamos Mifflin-St Jeor (1990), la que mejor acierta en la mayoría de personas según los estudios comparativos. Aun así, es una estimación: puede variar alrededor de un 10&nbsp;%.</p>
         </div>
-      </section>
-
-      <!-- ============ FAQ ============ -->
-      <section class="block" id="faq">
-        <div class="block-head"><div><h2>Preguntas frecuentes</h2></div></div>
-        <div class="faq">
-          <details open>
-            <summary>¿Qué es la TMB?</summary>
-            <p>La <b>Tasa Metabólica Basal</b> es la energía mínima que tu cuerpo necesita en reposo total para mantener funciones vitales: respirar, bombear sangre, regular la temperatura y mantener los órganos. Suele representar entre el 60 % y el 75 % de lo que gastas al día.</p>
-          </details>
-          <details>
-            <summary>¿En qué se diferencia del GET?</summary>
-            <p>El <b>Gasto Energético Total</b> (GET) es la TMB multiplicada por un factor de actividad física. Es la cifra que debes usar como referencia para mantener tu peso. Para perder peso se resta un déficit, y para ganarlo se suma un superávit.</p>
-          </details>
-          <details>
-            <summary>¿Qué fórmula debería usar?</summary>
-            <ul>
-              <li><b>Mifflin-St Jeor (1990):</b> la más precisa para la población general según la mayoría de estudios. Es la recomendada por defecto.</li>
-              <li><b>Harris-Benedict (1919):</b> la clásica. Tiende a sobrestimar ligeramente el gasto, sobre todo en personas con sobrepeso.</li>
-              <li><b>Katch-McArdle (1996):</b> usa tu masa magra, así que es la más precisa si conoces tu porcentaje de grasa con fiabilidad, y en personas muy musculadas.</li>
-            </ul>
-          </details>
-          <details>
-            <summary>¿Cómo elijo bien mi nivel de actividad?</summary>
-            <p>Mucha gente lo sobrestima. Si trabajas sentado y entrenas 3 días a la semana, «ligeramente activo» suele ser más realista que «moderadamente activo». Ante la duda, elige el nivel inferior y ajusta según cómo evolucione tu peso durante 2 o 3 semanas.</p>
-          </details>
-          <details>
-            <summary>¿Son exactos estos resultados?</summary>
-            <p>Son estimaciones estadísticas con un margen de error típico de ±10 %. Úsalos como punto de partida, no como verdad absoluta. Si tienes una condición médica, estás embarazada o eres deportista de alto rendimiento, consulta con un profesional sanitario o dietista-nutricionista.</p>
-          </details>
+        <div>
+          <h4>¿Y ahora qué?</h4>
+          <p>Toma el número como punto de partida. Come esa cantidad durante 2 o 3 semanas y mira cómo cambia tu peso. Si tienes alguna condición de salud, consulta a un profesional.</p>
         </div>
       </section>
     </main>
 
     <footer>
-      Hecho con 🧡 · Herramienta informativa, no sustituye el consejo médico profesional.
+      <span>Calculadora TMB</span>
+      <span>Herramienta orientativa. No sustituye el consejo de un profesional sanitario.</span>
     </footer>
   </div>
 
-  <div class="dock" id="dock" aria-hidden="true">
-    <div><div class="d-k">TMB</div><div class="d-v num" id="dockTmb">0</div></div>
-    <span class="sep"></span>
-    <div><div class="d-k">GET</div><div class="d-v num" id="dockGet">0</div></div>
-    <a href="#resultados" tabindex="-1">Ver resultado ↓</a>
-  </div>
-
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <a class="bar" id="bar" href="#resultado" aria-hidden="true" tabindex="-1">
+    <span class="bl">Gastas al día</span>
+    <span class="bv tnum"><span id="barv">0</span><small>kcal ↓</small></span>
+  </a>
 
   <script>
   (() => {
     "use strict";
 
-    // ---------- Data ----------
-    const ACTIVIDADES = [
-      { id: "sed",   f: 1.2,   t: "Sedentario",              d: "Poco o ningún ejercicio, trabajo sentado", ico: "🛋️", lvl: 1 },
-      { id: "lig",   f: 1.375, t: "Ligeramente activo",      d: "Ejercicio ligero 1–3 días por semana",      ico: "🚶", lvl: 2 },
-      { id: "mod",   f: 1.55,  t: "Moderadamente activo",    d: "Ejercicio moderado 3–5 días por semana",    ico: "🏃", lvl: 3 },
-      { id: "muy",   f: 1.725, t: "Muy activo",              d: "Ejercicio intenso 6–7 días por semana",     ico: "🏋️", lvl: 4 },
-      { id: "ext",   f: 1.9,   t: "Extremadamente activo",   d: "Entreno 2 veces al día o trabajo físico duro", ico: "🔥", lvl: 5 },
+    const ACTS = [
+      { id: 1, f: 1.2,   t: "Paso casi todo el día sentado",     d: "Trabajo de oficina y apenas hago ejercicio" },
+      { id: 2, f: 1.375, t: "Me muevo un poco",                   d: "Camino a menudo o entreno 1–3 días por semana" },
+      { id: 3, f: 1.55,  t: "Hago ejercicio con regularidad",     d: "Entreno 3–5 días por semana" },
+      { id: 4, f: 1.725, t: "Entreno fuerte casi todos los días", d: "6–7 días por semana" },
+      { id: 5, f: 1.9,   t: "Mi día es muy físico",               d: "Trabajo de carga o entreno dos veces al día" },
     ];
-
-    const OBJETIVOS = [
-      { id: "perder",  t: "Perder peso",   d: -500, sub: "≈ −0,5 kg/semana", ico: "📉" },
-      { id: "suave",   t: "Definir suave", d: -250, sub: "≈ −0,25 kg/semana", ico: "↘️" },
-      { id: "mantener",t: "Mantener",      d: 0,    sub: "Peso estable",     ico: "⚖️" },
-      { id: "ganar",   t: "Ganar músculo", d: 300,  sub: "Superávit ligero", ico: "💪" },
-    ];
-
-    const COLORS = { peso: "var(--c-peso)", altura: "var(--c-altura)", edad: "var(--c-edad)", constante: "var(--c-const)", mlg: "var(--c-mlg)" };
-    const HEX = () => {
-      const s = getComputedStyle(document.documentElement);
-      return { peso: s.getPropertyValue("--c-peso").trim(), altura: s.getPropertyValue("--c-altura").trim(), edad: s.getPropertyValue("--c-edad").trim(), constante: s.getPropertyValue("--c-const").trim(), mlg: s.getPropertyValue("--c-mlg").trim() };
+    const LIMITS = {
+      edad:   { min: 15,  max: 100, msg: "La edad tiene que estar entre 15 y 100 años." },
+      peso:   { min: 30,  max: 250, msg: "El peso tiene que estar entre 30 y 250 kg." },
+      altura: { min: 120, max: 230, msg: "La altura tiene que estar entre 120 y 230 cm." },
     };
+    const DEFAULTS = { sexo: "m", edad: 30, peso: 65, altura: 165, act: 2 };
 
-    // Each formula returns a list of additive terms so we can show the breakdown.
-    const FORMULAS = {
-      mifflin: {
-        name: "Mifflin-St Jeor", year: "1990", short: "Mifflin", badge: "Recomendada",
-        desc: "La más precisa para la mayoría",
-        symbolic: (s) => [
-          { k: "peso", txt: "10 × P" }, "+", { k: "altura", txt: "6,25 × A" }, "−", { k: "edad", txt: "5 × E" }, s === "h" ? "+" : "−", { k: "constante", txt: s === "h" ? "5" : "161" },
-        ],
-        terms: ({ sexo, peso, altura, edad }) => [
-          { k: "peso", what: "Peso", why: "Más masa corporal requiere más energía para mantenerse.", coef: 10, x: peso, unit: "kg" },
-          { k: "altura", what: "Altura", why: "Mayor superficie corporal y tamaño de órganos.", coef: 6.25, x: altura, unit: "cm" },
-          { k: "edad", what: "Edad", why: "El metabolismo se ralentiza con los años (menos masa muscular).", coef: -5, x: edad, unit: "años" },
-          { k: "constante", what: sexo === "h" ? "Ajuste por sexo (hombre)" : "Ajuste por sexo (mujer)", why: "Corrige diferencias medias de composición corporal.", c: sexo === "h" ? 5 : -161 },
-        ],
-      },
-      harris: {
-        name: "Harris-Benedict", year: "1919", short: "Harris-Benedict", badge: "Clásica",
-        desc: "La tradicional, algo más alta",
-        symbolic: (s) => s === "h"
-          ? [{ k: "constante", txt: "66" }, "+", { k: "peso", txt: "13,7 × P" }, "+", { k: "altura", txt: "5 × A" }, "−", { k: "edad", txt: "6,8 × E" }]
-          : [{ k: "constante", txt: "655" }, "+", { k: "peso", txt: "9,6 × P" }, "+", { k: "altura", txt: "1,8 × A" }, "−", { k: "edad", txt: "4,7 × E" }],
-        terms: ({ sexo, peso, altura, edad }) => {
-          const h = sexo === "h";
-          return [
-            { k: "constante", what: "Constante base", why: h ? "Valor de partida para hombres." : "Valor de partida para mujeres (más alto, pero con coeficientes menores).", c: h ? 66 : 655 },
-            { k: "peso", what: "Peso", why: "Más masa corporal requiere más energía para mantenerse.", coef: h ? 13.7 : 9.6, x: peso, unit: "kg" },
-            { k: "altura", what: "Altura", why: "Mayor superficie corporal y tamaño de órganos.", coef: h ? 5 : 1.8, x: altura, unit: "cm" },
-            { k: "edad", what: "Edad", why: "El metabolismo se ralentiza con los años.", coef: h ? -6.8 : -4.7, x: edad, unit: "años" },
-          ];
-        },
-      },
-      katch: {
-        name: "Katch-McArdle", year: "1996", short: "Katch-McArdle", badge: "Masa magra",
-        desc: "Necesita tu % de grasa",
-        needsFat: true,
-        symbolic: () => [{ k: "constante", txt: "370" }, "+", { k: "mlg", txt: "21,6 × MLG" }],
-        terms: ({ peso, grasa }) => {
-          const mlg = peso * (1 - grasa / 100);
-          return [
-            { k: "constante", what: "Constante base", why: "Igual para ambos sexos: el sexo ya se refleja en la masa magra.", c: 370 },
-            { k: "mlg", what: "Masa libre de grasa", why: `${fmt(peso, 1)} kg × (1 − ${fmt(grasa, 1)} %) = ${fmt(mlg, 1)} kg de músculo, huesos y órganos.`, coef: 21.6, x: mlg, unit: "kg" },
-          ];
-        },
-      },
-    };
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => [...document.querySelectorAll(s)];
+    const fmt = (n, d = 0) => new Intl.NumberFormat("es-ES", { maximumFractionDigits: d, useGrouping: "always" }).format(n);
+    const dec = (n) => String(n).replace(".", ",");
 
-    const LIMITS = { edad: [15, 100], peso: [30, 250], altura: [120, 230], grasa: [3, 60] };
-    const DEFAULTS = { sexo: "h", edad: 30, peso: 70, altura: 175, grasa: null, act: "lig", formula: "mifflin", obj: "mantener" };
-
-    // ---------- Helpers ----------
-    const $ = (s, r = document) => r.querySelector(s);
-    const $$ = (s, r = document) => [...r.querySelectorAll(s)];
-    const nf0 = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 });
-    function fmt(n, d = 0) { return new Intl.NumberFormat("es-ES", { maximumFractionDigits: d, minimumFractionDigits: 0 }).format(n); }
-    const signed = (n, d = 0) => (n >= 0 ? "+" : "−") + fmt(Math.abs(n), d);
-    const clamp = (v, a, b) => Math.min(b, Math.max(a, v));
-
-    function termValue(t) { return t.c !== undefined ? t.c : t.coef * t.x; }
-    function computeTmb(fkey, st) {
-      const f = FORMULAS[fkey];
-      if (f.needsFat && !(st.grasa > 0)) return null;
-      return f.terms(st).reduce((a, t) => a + termValue(t), 0);
-    }
-
-    // Animated counters
-    const anims = new WeakMap();
-    function countTo(el, to, d = 0) {
-      const from = parseFloat(el.dataset.v || "0");
-      el.dataset.v = to;
-      if (matchMedia("(prefers-reduced-motion: reduce)").matches || from === to) { el.textContent = fmt(to, d); return; }
-      const start = performance.now(), dur = 550;
-      cancelAnimationFrame(anims.get(el));
-      const tick = (now) => {
-        const p = Math.min(1, (now - start) / dur);
-        const e = 1 - Math.pow(1 - p, 3);
-        el.textContent = fmt(from + (to - from) * e, d);
-        if (p < 1) anims.set(el, requestAnimationFrame(tick));
-      };
-      anims.set(el, requestAnimationFrame(tick));
-    }
-
-    // ---------- State ----------
+    // ---------- State (remembered between visits) ----------
     let state = { ...DEFAULTS };
-    try {
-      const saved = JSON.parse(localStorage.getItem("tmb-state") || "null");
-      if (saved) state = { ...state, ...saved };
-    } catch (_) {}
-    // URL params override (shared links)
-    const qp = new URLSearchParams(location.search);
-    if (qp.has("p")) {
-      const pick = (k, cast) => qp.has(k) ? cast(qp.get(k)) : undefined;
-      const fromUrl = {
-        sexo: pick("s", String), edad: pick("e", Number), peso: pick("p", Number), altura: pick("a", Number),
-        grasa: qp.get("g") ? Number(qp.get("g")) : null, act: pick("act", String), formula: pick("f", String), obj: pick("o", String),
-      };
-      Object.keys(fromUrl).forEach(k => fromUrl[k] !== undefined && (state[k] = fromUrl[k]));
-    }
-    // sanitize
-    if (!["h", "m"].includes(state.sexo)) state.sexo = "h";
-    if (!FORMULAS[state.formula]) state.formula = "mifflin";
-    if (!ACTIVIDADES.some(a => a.id === state.act)) state.act = DEFAULTS.act;
-    if (!OBJETIVOS.some(o => o.id === state.obj)) state.obj = DEFAULTS.obj;
-    ["edad", "peso", "altura"].forEach(k => { if (!(state[k] >= LIMITS[k][0] && state[k] <= LIMITS[k][1])) state[k] = DEFAULTS[k]; });
-    if (state.grasa != null && !(state.grasa >= LIMITS.grasa[0] && state.grasa <= LIMITS.grasa[1])) state.grasa = null;
-    if (state.formula === "katch" && state.grasa == null) state.formula = "mifflin";
+    try { Object.assign(state, JSON.parse(localStorage.getItem("tmb") || "{}")); } catch (_) {}
+    if (!["h", "m"].includes(state.sexo)) state.sexo = DEFAULTS.sexo;
+    if (!ACTS.some(a => a.id === state.act)) state.act = DEFAULTS.act;
+    for (const k in LIMITS) if (!(state[k] >= LIMITS[k].min && state[k] <= LIMITS[k].max)) state[k] = DEFAULTS[k];
+    const save = () => { try { localStorage.setItem("tmb", JSON.stringify(state)); } catch (_) {} };
 
-    const save = () => { try { localStorage.setItem("tmb-state", JSON.stringify(state)); } catch (_) {} };
-
-    // ---------- Build dynamic controls ----------
-    $("#actList").innerHTML = ACTIVIDADES.map(a => `
-      <div class="choice">
-        <input type="radio" name="act" id="act-${a.id}" value="${a.id}">
-        <label for="act-${a.id}">
-          <span class="ico" aria-hidden="true">${a.ico}</span>
-          <span><span class="t">${a.t}</span><span class="d">${a.d}</span></span>
-          <span class="factor">×${String(a.f).replace(".", ",")}</span>
+    // ---------- Activity list ----------
+    $("#acts").innerHTML = ACTS.map(a => `
+      <li>
+        <input type="radio" name="act" id="a${a.id}" value="${a.id}">
+        <label for="a${a.id}">
+          <span class="radio" aria-hidden="true"></span>
+          <span><span class="act-t">${a.t}</span><span class="act-d">${a.d}</span></span>
+          <span class="act-x" aria-hidden="true">×${dec(a.f)}</span>
         </label>
-      </div>`).join("");
+      </li>`).join("");
 
-    $("#formulaList").innerHTML = Object.entries(FORMULAS).map(([k, f]) => `
-      <div class="choice vert">
-        <input type="radio" name="formula" id="f-${k}" value="${k}">
-        <label for="f-${k}">
-          <span class="badge">${f.badge}</span>
-          <span class="t">${f.name}</span>
-          <span class="d">${f.desc} · ${f.year}</span>
-        </label>
-      </div>`).join("");
+    // ---------- Fill-in-the-blank inputs ----------
+    const fit = (inp) => { inp.style.width = Math.max(1.6, (inp.value || "").length + 0.35) + "ch"; };
+    const invalid = new Set();
 
-    $("#goalList").innerHTML = OBJETIVOS.map(o => `
-      <div class="choice">
-        <input type="radio" name="obj" id="o-${o.id}" value="${o.id}">
-        <label for="o-${o.id}">
-          <span class="d">${o.ico} ${o.t}</span>
-          <span class="kc num"><span data-goal="${o.id}">0</span> <small>kcal</small></span>
-          <span class="d">${o.sub}</span>
-        </label>
-      </div>`).join("");
+    $$(".blank").forEach(b => {
+      const key = b.dataset.key, inp = b.querySelector("input"), L = LIMITS[key];
+      inp.value = dec(state[key]); fit(inp);
 
-    // ---------- Wire inputs ----------
-    function setRangeFill(r) {
-      const p = ((r.value - r.min) / (r.max - r.min)) * 100;
-      r.style.setProperty("--p", p + "%");
-    }
-
-    $$(".field").forEach(field => {
-      const key = field.dataset.key;
-      const num = $("input[type=number]", field);
-      const range = $("input[type=range]", field);
-      const [mn, mx] = LIMITS[key];
-      const optional = field.dataset.optional === "1";
-
-      const sync = (v, from) => {
-        if (from !== "num") num.value = v == null ? "" : +(+v).toFixed(1);
-        if (from !== "range") range.value = v == null ? (mn + mx) / 2 : v;
-        setRangeFill(range);
+      const read = () => {
+        const v = parseFloat(inp.value.replace(",", "."));
+        const ok = !isNaN(v) && v >= L.min && v <= L.max;
+        b.classList.toggle("bad", !ok);
+        inp.setAttribute("aria-invalid", String(!ok));
+        ok ? invalid.delete(key) : invalid.add(key);
+        if (ok) state[key] = v;
+        render();
       };
-      sync(state[key]);
-
-      const commit = (raw, from) => {
-        if (optional && (raw === "" || raw == null)) {
-          field.classList.remove("invalid");
-          state[key] = null; sync(null, from); update(); return;
-        }
-        const v = parseFloat(String(raw).replace(",", "."));
-        const ok = !isNaN(v) && v >= mn && v <= mx;
-        field.classList.toggle("invalid", !ok);
-        num.setAttribute("aria-invalid", String(!ok));
-        if (!ok) { updateValidity(); return; }
-        state[key] = v; sync(v, from); update();
-      };
-
-      num.addEventListener("input", () => commit(num.value, "num"));
-      num.addEventListener("blur", () => { if (field.classList.contains("invalid") && num.value !== "") { const v = clamp(parseFloat(num.value) || mn, mn, mx); commit(v); } });
-      range.addEventListener("input", () => commit(range.value, "range"));
-
-      $$("button[data-step]", field).forEach(b => {
-        let timer, rep;
-        const doStep = () => {
-          const base = state[key] == null ? (key === "grasa" ? 20 : mn) : state[key];
-          const v = clamp(Math.round((base + parseFloat(b.dataset.step)) * 10) / 10, mn, mx);
-          commit(v);
-        };
-        const stop = () => { clearTimeout(timer); clearInterval(rep); };
-        b.addEventListener("pointerdown", (e) => { e.preventDefault(); doStep(); timer = setTimeout(() => rep = setInterval(doStep, 70), 400); });
-        ["pointerup", "pointerleave", "pointercancel"].forEach(ev => b.addEventListener(ev, stop));
-        b.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); doStep(); } });
-        b.addEventListener("click", (e) => { if (e.detail === 0) doStep(); }); // keyboard-generated click
+      inp.addEventListener("input", () => {
+        inp.value = inp.value.replace(/[^\d.,]/g, "");
+        fit(inp); read();
       });
+      inp.addEventListener("focus", () => setTimeout(() => inp.select(), 0));
+      inp.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") { inp.blur(); return; }
+        if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
+        e.preventDefault();
+        const step = (key === "peso" ? 0.5 : 1) * (e.shiftKey ? 10 : 1) * (e.key === "ArrowUp" ? 1 : -1);
+        const cur = parseFloat(inp.value.replace(",", ".")) || state[key];
+        inp.value = dec(Math.min(L.max, Math.max(L.min, Math.round((cur + step) * 10) / 10)));
+        fit(inp); read();
+      });
+      b.addEventListener("click", (e) => { if (e.target !== inp) inp.focus(); });
     });
 
-    function bindRadios(name, key) {
-      $$(`input[name=${name}]`).forEach(r => {
-        r.checked = r.value === state[key];
-        r.addEventListener("change", () => { state[key] = r.value; update(); });
-      });
-    }
-    bindRadios("sexo", "sexo");
-    bindRadios("act", "act");
-    bindRadios("formula", "formula");
-    bindRadios("obj", "obj");
+    $$("input[name=sexo]").forEach(r => {
+      r.checked = r.value === state.sexo;
+      r.addEventListener("change", () => { state.sexo = r.value; render(); });
+    });
+    $$("input[name=act]").forEach(r => {
+      r.checked = +r.value === state.act;
+      r.addEventListener("change", () => { state.act = +r.value; render(); });
+    });
 
-    if (state.grasa != null) $("#moreGrasa").open = true;
-
-    function updateValidity() {
-      const invalid = $$(".field.invalid").length > 0;
-      $("#resHero").style.opacity = invalid ? .55 : 1;
-      return !invalid;
+    // ---------- Counter animation ----------
+    const raf = new WeakMap();
+    function count(el, to) {
+      const from = +(el.dataset.v || 0); el.dataset.v = to;
+      if (from === to || matchMedia("(prefers-reduced-motion: reduce)").matches) { el.textContent = fmt(to); return; }
+      const t0 = performance.now(), dur = 450;
+      cancelAnimationFrame(raf.get(el));
+      const step = (t) => {
+        const p = Math.min(1, (t - t0) / dur), e = 1 - Math.pow(1 - p, 3);
+        el.textContent = fmt(Math.round(from + (to - from) * e));
+        if (p < 1) raf.set(el, requestAnimationFrame(step));
+      };
+      raf.set(el, requestAnimationFrame(step));
     }
 
     // ---------- Render ----------
-    let lastGet = null;
-    function update() {
-      if (!updateValidity()) return;
+    function render() {
+      $("#msg").textContent = [...invalid].map(k => LIMITS[k].msg).join(" ");
+      $("#card").classList.toggle("stale", invalid.size > 0);
+      if (invalid.size) return;
 
-      // Katch availability
-      const hasFat = state.grasa != null;
-      const kInput = $("#f-katch");
-      kInput.disabled = !hasFat;
-      kInput.closest(".choice").title = hasFat ? "" : "Introduce tu % de grasa corporal para activarla";
-      if (!hasFat && state.formula === "katch") { state.formula = "mifflin"; $("#f-mifflin").checked = true; }
-
-      const f = FORMULAS[state.formula];
-      const act = ACTIVIDADES.find(a => a.id === state.act);
-      const terms = f.terms(state);
-      const tmb = terms.reduce((a, t) => a + termValue(t), 0);
+      const { sexo, edad, peso, altura } = state;
+      const act = ACTS.find(a => a.id === state.act);
+      const h = sexo === "h";
+      // Mifflin-St Jeor: 10·peso + 6,25·altura − 5·edad + (5 | −161)
+      const cP = 10 * peso, cA = 6.25 * altura, cE = -5 * edad, cS = h ? 5 : -161;
+      const tmb = cP + cA + cE + cS;
       const get = tmb * act.f;
-      const actKcal = get - tmb;
+      const mov = get - tmb;
 
-      // Hero
-      countTo($("#outGet"), Math.round(get));
-      countTo($("#outTmb"), Math.round(tmb));
-      countTo($("#outAct"), Math.round(actKcal));
-      const pT = tmb / get * 100;
-      $("#barTmb").style.width = pT + "%";
-      $("#barAct").style.width = (100 - pT) + "%";
-      $("#pctTmb").textContent = fmt(pT) + " %";
-      $("#pctAct").textContent = fmt(100 - pT) + " %";
-      $("#outGetSub").textContent = `${act.t} · ${f.name}`;
-      if (lastGet !== null && Math.round(lastGet) !== Math.round(get)) {
-        const h = $("#resHero"); h.classList.remove("pulse"); void h.offsetWidth; h.classList.add("pulse");
-      }
-      lastGet = get;
+      count($("#get"), Math.round(get));
+      $("#barv").textContent = fmt(Math.round(get));
+      $("#explain").innerHTML =
+        `En reposo total tu cuerpo quema <strong>${fmt(Math.round(tmb))} kcal</strong>: ese es tu metabolismo basal. ` +
+        `Lo que te mueves añade unas <strong>${fmt(Math.round(mov))} kcal</strong> más.`;
+      $("#s1").style.flexGrow = tmb;
+      $("#s2").style.flexGrow = mov;
 
-      // Dock
-      $("#dockTmb").textContent = nf0.format(tmb);
-      $("#dockGet").textContent = nf0.format(get);
+      const lose = get - 500, gain = get + 300;
+      count($("#g1"), Math.round(lose));
+      count($("#g2"), Math.round(get));
+      count($("#g3"), Math.round(gain));
+      const floor = h ? 1500 : 1200;
+      const w = $("#warn");
+      if (lose < floor) {
+        w.hidden = false;
+        w.textContent = `Comer menos de ${fmt(floor)} kcal al día es difícil de mantener y puede no ser saludable. Mejor un recorte más pequeño, o moverte un poco más.`;
+      } else w.hidden = true;
 
-      // Goals
-      OBJETIVOS.forEach(o => countTo($(`[data-goal="${o.id}"]`), Math.round(get + o.d)));
-      const goal = OBJETIVOS.find(o => o.id === state.obj);
-      const target = get + goal.d;
-      const minSafe = state.sexo === "h" ? 1500 : 1200;
-      const warn = $("#goalWarn");
-      if (goal.d < 0 && (target < tmb || target < minSafe)) {
-        warn.innerHTML = `<div class="note warn">⚠️ <span>Este objetivo queda por debajo de ${target < tmb ? "tu TMB" : `${nf0.format(minSafe)} kcal`}. Un déficit tan agresivo es difícil de sostener: considera «Definir suave» o aumentar tu actividad, y consulta a un profesional.</span></div>`;
-      } else warn.innerHTML = "";
+      // ---------- Ticket ----------
+      const sgn = (x, d = 0) => (x < 0 ? "− " : "+ ") + fmt(Math.abs(x), d);
+      const line = (n, k, v, cls = "", sub = "") => `
+        <div class="line" data-n="${n || ""}">
+          <div class="row ${cls}" data-n="${n || ""}"><span class="k">${n ? `<sup>${n}</sup>` : ""}${k}</span><span class="dots"></span><span class="v tnum">${v}</span></div>
+          ${sub ? `<span class="sub">${sub}</span>` : ""}
+        </div>`;
+      $("#ticket").innerHTML = `
+        <div class="t-head"><b>Tu metabolismo</b>Desglose del cálculo</div>
+        <hr class="t-rule">
+        ${line(1, "Peso", sgn(cP, 1), "", `10 × ${dec(peso)} kg`)}
+        ${line(2, "Altura", sgn(cA, 2), "", `6,25 × ${dec(altura)} cm`)}
+        ${line(3, "Edad", sgn(cE), "neg", `5 × ${dec(edad)} años`)}
+        ${line(4, h ? "Ajuste hombre" : "Ajuste mujer", sgn(cS), cS < 0 ? "neg" : "", "valor fijo")}
+        <hr class="t-rule">
+        ${line(null, "Metabolismo basal", fmt(tmb, 1), "total")}
+        ${line(5, "Actividad", "× " + dec(act.f), "", act.t.toLowerCase())}
+        <hr class="t-rule double">
+        ${line(null, "Total al día", fmt(Math.round(get)) + " kcal", "grand")}
+        <div class="t-foot">— Mifflin-St Jeor, 1990 —</div>`;
 
-      // Macros: protein g/kg depends on goal; fat 25 %; carbs remainder
-      const protPerKg = goal.d < 0 ? 2.0 : goal.d > 0 ? 1.8 : 1.6;
-      // Protein capped at 35 % of the target so heavy bodies do not get absurd values
-      const protG = Math.min(protPerKg * state.peso, (target * 0.35) / 4);
-      const fatKcal = target * 0.25;
-      const protKcal = protG * 4;
-      const carbKcal = Math.max(0, target - protKcal - fatKcal);
-      const tot = protKcal + fatKcal + carbKcal;
-      const pp = protKcal / tot * 100, pc = carbKcal / tot * 100, pf = fatKcal / tot * 100;
-      countTo($("#mProt"), Math.round(protG));
-      countTo($("#mCarb"), Math.round(carbKcal / 4));
-      countTo($("#mFat"), Math.round(fatKcal / 9));
-      $("#pProt").textContent = fmt(pp) + "%";
-      $("#pCarb").textContent = fmt(pc) + "%";
-      $("#pFat").textContent = fmt(pf) + "%";
-      countTo($("#donutKcal"), Math.round(target));
-      $("#donut").style.background = `conic-gradient(var(--c-prot) 0 ${pp}%, var(--c-carb) 0 ${pp + pc}%, var(--c-fat) 0 100%)`;
+      $("#notes").innerHTML = [
+        ["Peso", `Cuanto más pesas, más energía necesita tu cuerpo para mantenerse. Cada kilo suma <b>10 kcal</b>.`],
+        ["Altura", `Un cuerpo más alto tiene más superficie y órganos más grandes. Cada centímetro suma <b>6,25 kcal</b>.`],
+        ["Edad", `Con los años se pierde músculo y el metabolismo se frena. Cada año resta <b>5 kcal</b>.`],
+        ["Sexo", `Corrige la diferencia media de músculo entre hombres y mujeres: <b>+5</b> en hombres y <b>−161</b> en mujeres.`],
+        ["Actividad", `Lo que te mueves no se suma: <b>multiplica</b> el basal. En tu caso, ×${dec(act.f)}, unas ${fmt(Math.round(mov))} kcal extra al día.`],
+      ].map(([t, p], i) => `<li data-n="${i + 1}"><span class="n">${i + 1}</span><div><h3>${t}</h3><p>${p}</p></div></li>`).join("");
 
-      renderBreakdown(f, terms, tmb, act, get);
-      renderCompare();
+      // Hover/touch a line → highlight its explanation (and vice versa)
+      $$("#ticket .line[data-n], #notes li").forEach(el => {
+        const n = el.dataset.n; if (!n) return;
+        const set = (on) => $$(`#ticket .row[data-n="${n}"], #notes li[data-n="${n}"]`).forEach(x => x.classList.toggle("hl", on));
+        el.addEventListener("pointerenter", () => set(true));
+        el.addEventListener("pointerleave", () => set(false));
+      });
+
       save();
     }
 
-    function renderBreakdown(f, terms, tmb, act, get) {
-      $("#bdName").textContent = `${f.name} (${f.year})`;
-
-      // Symbolic formula
-      const sym = f.symbolic(state.sexo);
-      $("#formulaDisplay").innerHTML = `<span class="op" style="padding-left:0">TMB =</span> ` + sym.map(s =>
-        typeof s === "string" ? `<span class="op">${s}</span>` :
-        `<span class="tk" data-k="${s.k}" style="color:${COLORS[s.k]};background:color-mix(in srgb, ${COLORS[s.k]} 14%, transparent)">${s.txt}</span>`
-      ).join(" ");
-      const legend = { peso: "P = peso (kg)", altura: "A = altura (cm)", edad: "E = edad (años)", mlg: "MLG = masa libre de grasa (kg)", constante: "constante" };
-      const used = [...new Set(sym.filter(s => typeof s !== "string").map(s => s.k))];
-      $("#formulaLegend").innerHTML = used.map(k => `<span><span class="dot" style="background:${COLORS[k]}"></span>${legend[k]}</span>`).join("");
-
-      // Terms list
-      $("#terms").innerHTML = terms.map(t => {
-        const v = termValue(t);
-        const calc = t.c !== undefined
-          ? `constante`
-          : `${fmt(Math.abs(t.coef), 2)} × ${fmt(t.x, 1)} ${t.unit}`;
-        return `
-          <div class="term fade-in" data-k="${t.k}">
-            <span class="stripe" style="background:${COLORS[t.k]}"></span>
-            <div>
-              <div class="what">${t.what}</div>
-              <div class="calc">${calc}</div>
-              <div class="why">${t.why}</div>
-            </div>
-            <div class="val ${v >= 0 ? "pos" : "neg"}">${signed(v, 1)}</div>
-          </div>`;
-      }).join("");
-
-      $("#bdTmb").textContent = `${fmt(tmb, 1)} kcal`;
-      $("#bdFactor").textContent = String(act.f).replace(".", ",");
-      $("#bdFactorName").textContent = act.t;
-      $("#bdGet").textContent = `${fmt(get, 0)} kcal`;
-
-      // Waterfall
-      const hex = HEX();
-      let run = 0, minV = 0, maxV = 0;
-      const steps = terms.map(t => { const v = termValue(t); const s = run; run += v; minV = Math.min(minV, s, run); maxV = Math.max(maxV, s, run); return { t, v, s, e: run }; });
-      maxV = Math.max(maxV, get);
-      const span = maxV - minV || 1;
-      const pos = (x) => ((x - minV) / span) * 100;
-      const zero = pos(0);
-      let html = steps.map(({ t, v, s, e }) => {
-        const l = pos(Math.min(s, e)), w = Math.max(.8, Math.abs(pos(e) - pos(s)));
-        return `<div class="wf-row" data-k="${t.k}"><span class="n" title="${t.what}">${t.what.replace(/ \(.+\)/, "")}</span>
-          <div class="wf-track"><span class="wf-zero" style="left:${zero}%"></span>
-          <span class="wf-bar" style="left:${l}%;width:${w}%;background:${hex[t.k] || "#64748b"}">${w > 14 ? signed(v) : ""}</span></div></div>`;
-      }).join("");
-      html += `<div class="wf-row"><span class="n" style="color:var(--accent)">TMB</span><div class="wf-track"><span class="wf-zero" style="left:${zero}%"></span><span class="wf-bar" style="left:${zero}%;width:${pos(tmb) - zero}%;background:var(--accent)">${nf0.format(tmb)}</span></div></div>`;
-      html += `<div class="wf-row"><span class="n" style="color:var(--fire)">+ Actividad</span><div class="wf-track"><span class="wf-zero" style="left:${zero}%"></span><span class="wf-bar" style="left:${pos(tmb)}%;width:${pos(get) - pos(tmb)}%;background:var(--fire)">${(pos(get) - pos(tmb)) > 14 ? "+" + nf0.format(get - tmb) : ""}</span></div></div>`;
-      html += `<div class="wf-row"><span class="n" style="color:var(--text)">= GET</span><div class="wf-track"><span class="wf-zero" style="left:${zero}%"></span><span class="wf-bar" style="left:${zero}%;width:${pos(get) - zero}%;background:linear-gradient(90deg,var(--accent),var(--fire))">${nf0.format(get)} kcal</span></div></div>`;
-      $("#waterfall").innerHTML = html;
-
-      // Contextual note
-      const biggest = terms.filter(t => t.c === undefined).sort((a, b) => Math.abs(termValue(b)) - Math.abs(termValue(a)))[0];
-      const notes = {
-        mifflin: `Cada kilo extra suma <b>10 kcal</b> a tu TMB, cada centímetro <b>6,25 kcal</b> y cada año cumplido resta <b>5 kcal</b>.`,
-        harris: state.sexo === "h"
-          ? `Cada kilo suma <b>13,7 kcal</b>, cada centímetro <b>5 kcal</b> y cada año resta <b>6,8 kcal</b>.`
-          : `Cada kilo suma <b>9,6 kcal</b>, cada centímetro <b>1,8 kcal</b> y cada año resta <b>4,7 kcal</b>.`,
-        katch: `Cada kilo de masa magra suma <b>21,6 kcal</b>. Por eso ganar músculo eleva tu metabolismo basal.`,
-      };
-      $("#bdNote").innerHTML = `💡 <span>${notes[state.formula]} En tu caso, el término que más pesa es <b>${biggest.what.toLowerCase()}</b> (${signed(termValue(biggest))} kcal).</span>`;
-
-      // Hover cross-highlighting between formula tokens, terms and waterfall rows
-      $$("#terms .term, #waterfall .wf-row[data-k], #formulaDisplay .tk").forEach(el => {
-        const k = el.dataset.k;
-        const on = (v) => $$(`#terms .term[data-k="${k}"], #formulaDisplay .tk[data-k="${k}"]`).forEach(x => x.classList.toggle("hl", v));
-        el.addEventListener("mouseenter", () => on(true));
-        el.addEventListener("mouseleave", () => on(false));
-      });
-    }
-
-    function renderCompare() {
-      const vals = Object.keys(FORMULAS).map(k => ({ k, f: FORMULAS[k], v: computeTmb(k, state) }));
-      const valid = vals.filter(x => x.v != null);
-      const max = Math.max(...valid.map(x => x.v)) * 1.08;
-      const avg = valid.reduce((a, x) => a + x.v, 0) / valid.length;
-      $("#cmp").innerHTML = vals.map(({ k, f, v }) => `
-        <div class="cmp-row ${k === state.formula ? "active" : ""} ${v == null ? "na" : ""}">
-          <div class="cmp-name">${f.name}<small>${v == null ? "Requiere % de grasa" : (k === state.formula ? "Seleccionada" : f.desc)}</small></div>
-          <div class="cmp-track"><div class="cmp-fill" style="width:${v == null ? 0 : (v / max * 100)}%"></div></div>
-          <div class="cmp-val">${v == null ? "—" : nf0.format(v)}</div>
-        </div>`).join("") + `
-        <div class="cmp-row">
-          <div class="cmp-name">Media<small>${valid.length} fórmulas</small></div>
-          <div class="cmp-track"><div class="cmp-fill" style="width:${avg / max * 100}%;background:var(--muted)"></div></div>
-          <div class="cmp-val">${nf0.format(avg)}</div>
-        </div>`;
-    }
-
-    // ---------- Actions ----------
-    function toast(msg) {
-      const t = $("#toast"); t.textContent = msg; t.classList.add("show");
-      clearTimeout(toast._t); toast._t = setTimeout(() => t.classList.remove("show"), 2200);
-    }
-
-    $("#shareBtn").addEventListener("click", async () => {
-      const p = new URLSearchParams({ s: state.sexo, e: state.edad, p: state.peso, a: state.altura, act: state.act, f: state.formula, o: state.obj });
-      if (state.grasa != null) p.set("g", state.grasa);
-      const url = `${location.origin}${location.pathname}?${p}`;
-      const text = `Mi gasto energético diario es de ${$("#dockGet").textContent} kcal (TMB ${$("#dockTmb").textContent} kcal).`;
-      try {
-        if (navigator.share && matchMedia("(pointer: coarse)").matches) { await navigator.share({ title: "Calculadora TMB", text, url }); return; }
-        await navigator.clipboard.writeText(url);
-        toast("🔗 Enlace copiado al portapapeles");
-      } catch (e) {
-        if (e && e.name === "AbortError") return;
-        prompt("Copia este enlace:", url);
-      }
-    });
-
-    $("#resetBtn").addEventListener("click", () => {
-      state = { ...DEFAULTS };
-      try { localStorage.removeItem("tmb-state"); } catch (_) {}
-      history.replaceState(null, "", location.pathname);
-      $$(".field").forEach(field => {
-        const k = field.dataset.key;
-        field.classList.remove("invalid");
-        const num = $("input[type=number]", field), range = $("input[type=range]", field);
-        num.value = state[k] == null ? "" : state[k];
-        range.value = state[k] == null ? (+range.min + +range.max) / 2 : state[k];
-        setRangeFill(range);
-      });
-      ["sexo", "act", "formula", "obj"].forEach(n => $$(`input[name=${n}]`).forEach(r => r.checked = r.value === state[n]));
-      $("#moreGrasa").open = false;
-      update();
-      toast("↺ Valores restablecidos");
-    });
-
-    // Theme
-    const sun = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/>';
-    const moon = '<path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>';
-    function applyTheme(t) {
-      document.documentElement.dataset.theme = t;
-      $("#themeIcon").innerHTML = t === "dark" ? sun : moon;
-      $('meta[name="theme-color"]').content = t === "dark" ? "#0b1311" : "#0f766e";
-    }
-    let theme = localStorage.getItem("tmb-theme") || (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
-    applyTheme(theme);
-    $("#themeBtn").addEventListener("click", () => {
-      theme = theme === "dark" ? "light" : "dark";
-      try { localStorage.setItem("tmb-theme", theme); } catch (_) {}
-      applyTheme(theme);
-      update();
-    });
-
-    // Mobile dock: show when results card is off-screen
-    const dock = $("#dock");
+    // ---------- Mobile bottom bar: visible while the result is below the screen ----------
+    const bar = $("#bar");
     if ("IntersectionObserver" in window) {
-      const io = new IntersectionObserver(([e]) => {
-        const below = e.boundingClientRect.top > 0;
-        dock.classList.toggle("show", !e.isIntersecting && below);
-      }, { threshold: 0.15 });
-      io.observe($("#resHero"));
+      new IntersectionObserver(([e]) => {
+        bar.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top > 0);
+      }).observe($(".big"));
     }
 
-    update();
+    render();
   })();
   </script>
 </body>
