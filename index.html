@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>Calculadora TMB · Cuánta energía gastas al día</title>
-  <meta name="description" content="Calcula tu metabolismo basal y las calorías que gastas al día. Completa una frase y mira, línea a línea, de dónde sale el resultado." />
+  <meta name="description" content="Calcula tu metabolismo basal y las calorías que gastas al día con Mifflin-St Jeor, Harris-Benedict o Katch-McArdle. Fórmula desglosada línea a línea." />
   <meta name="theme-color" content="#f2ede3" media="(prefers-color-scheme: light)" />
   <meta name="theme-color" content="#171513" media="(prefers-color-scheme: dark)" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'><rect width='64' height='64' rx='14' fill='%231c1a17'/><text x='32' y='45' font-family='Georgia,serif' font-size='36' font-style='italic' text-anchor='middle' fill='%23f2ede3'>k</text></svg>" />
@@ -64,7 +64,10 @@
       font-size: .78rem; letter-spacing: .08em; text-transform: uppercase; color: var(--ink-2);
     }
     .mast b { font-weight: 600; color: var(--ink); }
-    @media (max-width: 560px) { .mast .r { display: none; } }
+    .mast nav { display: flex; gap: 22px; }
+    .mast nav a { color: inherit; text-decoration: none; }
+    .mast nav a:hover { color: var(--accent); }
+    @media (max-width: 640px) { .mast nav { display: none; } }
 
     /* ---------- Layout ---------- */
     .layout {
@@ -109,6 +112,9 @@
     .blank .u { font-size: .62em; color: var(--muted); font-family: var(--sans); font-weight: 500; }
     .blank.bad { border-color: var(--accent); }
     .blank.bad input { color: var(--accent); }
+    .fat-part[hidden] { display: none; }
+    .fat-part { animation: appear .35s ease both; }
+    @keyframes appear { from { opacity: 0; } to { opacity: 1; } }
 
     .sex { display: inline-flex; vertical-align: baseline; gap: 2px; position: relative; top: -.08em; white-space: nowrap; }
     .sex input { position: absolute; opacity: 0; pointer-events: none; }
@@ -125,30 +131,34 @@
 
     .msg { min-height: 1.5em; margin: 10px 0 0; font-size: .9rem; color: var(--accent); }
 
-    /* ---------- Activity ---------- */
-    .activity { margin-top: 40px; }
-    .acts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
-    .acts li { border-bottom: 1px solid var(--rule); }
-    .acts input { position: absolute; opacity: 0; pointer-events: none; }
-    .acts label {
+    /* ---------- Option lists (activity + formula) ---------- */
+    .group { margin-top: 40px; }
+    .opts { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--rule); }
+    .opts li { border-bottom: 1px solid var(--rule); }
+    .opts input { position: absolute; opacity: 0; pointer-events: none; }
+    .opts label {
       display: grid; grid-template-columns: 22px 1fr auto; gap: 16px; align-items: center;
       padding: 15px 8px; cursor: pointer; transition: background .15s;
       -webkit-tap-highlight-color: transparent;
     }
-    .acts label:hover { background: var(--paper-2); }
+    .opts label:hover { background: var(--paper-2); }
     .radio {
       width: 20px; height: 20px; border-radius: 50%; border: 1.5px solid var(--muted);
       display: grid; place-items: center; transition: border-color .15s;
     }
     .radio::after { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--accent); transform: scale(0); transition: transform .18s cubic-bezier(.3,1.6,.5,1); }
-    .acts input:checked + label .radio { border-color: var(--accent); }
-    .acts input:checked + label .radio::after { transform: scale(1); }
-    .acts input:checked + label { background: var(--paper-2); }
-    .acts input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -2px; }
-    .act-t { display: block; font-weight: 500; color: var(--ink); line-height: 1.35; }
-    .act-d { display: block; font-size: .85rem; color: var(--muted); line-height: 1.35; margin-top: 2px; }
-    .act-x { font-family: var(--mono); font-size: .8rem; color: var(--muted); }
-    .acts input:checked + label .act-x { color: var(--accent); }
+    .opts input:checked + label .radio { border-color: var(--accent); }
+    .opts input:checked + label .radio::after { transform: scale(1); }
+    .opts input:checked + label { background: var(--paper-2); }
+    .opts input:focus-visible + label { outline: 2px solid var(--accent); outline-offset: -2px; }
+    .o-t { display: block; font-weight: 500; color: var(--ink); line-height: 1.35; }
+    .o-d { display: block; font-size: .85rem; color: var(--muted); line-height: 1.35; margin-top: 2px; }
+    .o-x { font-family: var(--mono); font-size: .8rem; color: var(--muted); white-space: nowrap; }
+    .opts input:checked + label .o-x { color: var(--accent); }
+    .tag {
+      font-family: var(--sans); font-size: .66rem; font-weight: 600; letter-spacing: .08em; text-transform: uppercase;
+      color: var(--accent); border: 1px solid currentColor; border-radius: 999px; padding: 1px 7px; margin-left: 8px; vertical-align: 2px;
+    }
 
     /* ---------- Result ---------- */
     .result { position: sticky; top: 28px; align-self: start; }
@@ -179,23 +189,44 @@
     .goal .g-s { font-size: .75rem; color: var(--muted); margin-top: 2px; }
     .goal.mid .g-v { color: var(--accent); }
     .warn { font-size: .85rem; color: var(--accent); margin: 14px 0 0; }
+    .via { font-size: .8rem; color: var(--muted); margin: 18px 0 0; }
 
-    .jump { display: inline-flex; gap: 8px; align-items: center; margin-top: 28px; color: var(--ink); font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
+    .jump { display: inline-flex; gap: 8px; align-items: center; margin-top: 22px; color: var(--ink); font-weight: 500; text-decoration: none; border-bottom: 1px solid var(--ink); padding-bottom: 2px; }
     .jump:hover { color: var(--accent); border-color: var(--accent); }
 
-    /* ---------- Receipt section ---------- */
-    .how { border-top: 1px solid var(--ink); padding: 56px 0 72px; }
-    .how-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; margin-bottom: 44px; }
-    .how-head h2 {
+    /* ---------- Sections ---------- */
+    .sec { border-top: 1px solid var(--ink); padding: 56px 0 72px; }
+    .sec-head { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 72px; margin-bottom: 40px; }
+    .sec-head .kicker { font-size: .74rem; font-weight: 600; letter-spacing: .1em; text-transform: uppercase; color: var(--accent); margin: 0 0 10px; }
+    .sec-head h2 {
       font-family: var(--serif); font-weight: 400; font-size: clamp(2rem, 4.4vw, 3rem); line-height: 1.05; letter-spacing: -.02em; margin: 0;
     }
-    .how-head h2 em { font-style: italic; }
-    .how-head p { color: var(--ink-2); margin: 0; align-self: end; }
-    @media (max-width: 900px) { .how-head { grid-template-columns: 1fr; gap: 14px; } }
+    .sec-head h2 em { font-style: italic; }
+    .sec-head p.side { color: var(--ink-2); margin: 0; align-self: end; }
+    @media (max-width: 900px) { .sec-head { grid-template-columns: 1fr; gap: 14px; } }
+    .sub-h { margin: 64px 0 20px; }
+    @media (max-width: 900px) { .sub-h { margin-top: 48px; } }
+
+    /* General formula */
+    .fgen {
+      font-family: var(--serif); font-weight: 350; font-variation-settings: "opsz" 144;
+      font-size: clamp(1.5rem, 4.4vw, 2.9rem); line-height: 1.35; letter-spacing: -.02em;
+      padding: 26px 0; border-top: 1px solid var(--rule); border-bottom: 1px solid var(--rule);
+      margin: 0 0 14px;
+    }
+    .fgen .lhs { color: var(--muted); }
+    .fgen .op { color: var(--muted); padding: 0 .12em; }
+    .fgen .tk { white-space: nowrap; border-radius: 6px; padding: 0 .1em; transition: background .15s, color .15s; cursor: default; }
+    .fgen .tk sup { font-family: var(--sans); font-size: .36em; color: var(--accent); font-weight: 600; margin-left: 2px; vertical-align: 1.6em; }
+    .fgen .tk.hl { background: color-mix(in srgb, var(--accent) 14%, transparent); color: var(--accent); }
+    .fgen .act { font-style: italic; }
+    .fgen-legend { display: flex; flex-wrap: wrap; gap: 6px 22px; font-size: .85rem; color: var(--muted); margin: 0 0 48px; }
+    .fgen-legend b { font-family: var(--serif); font-weight: 600; color: var(--ink); font-size: 1.05em; }
 
     .how-body { display: grid; grid-template-columns: minmax(0, 6fr) minmax(0, 6fr); gap: 72px; align-items: start; }
     @media (max-width: 900px) { .how-body { grid-template-columns: 1fr; gap: 48px; } }
 
+    /* Ticket */
     .ticket {
       --zz: 8px;
       background: var(--ticket); color: var(--ink);
@@ -230,16 +261,57 @@
     .row.hl { background: color-mix(in srgb, var(--accent) 14%, transparent); }
     .t-foot { text-align: center; color: var(--muted); font-size: .78em; margin-top: 18px; letter-spacing: .06em; }
 
+    /* Notes */
     .notes { list-style: none; margin: 0; padding: 0; }
-    .notes li {
-      display: grid; grid-template-columns: 34px 1fr; gap: 6px; padding: 16px 0; border-top: 1px solid var(--rule);
-    }
+    .notes li { display: grid; grid-template-columns: 34px 1fr; gap: 6px; padding: 16px 0; border-top: 1px solid var(--rule); }
     .notes li:last-child { border-bottom: 1px solid var(--rule); }
     .notes .n { font-family: var(--serif); font-style: italic; font-size: 1.3rem; color: var(--accent); line-height: 1.2; }
     .notes h3 { font-size: 1rem; font-weight: 600; margin: 0 0 2px; transition: color .15s; }
     .notes p { margin: 0; color: var(--ink-2); font-size: .95rem; }
     .notes li.hl h3 { color: var(--accent); }
     .notes b { color: var(--ink); font-weight: 600; }
+
+    /* Charts (shared) */
+    .chart { display: grid; gap: 4px; }
+    .c-row {
+      display: grid; grid-template-columns: 150px minmax(0, 1fr) 96px; gap: 16px; align-items: center;
+      padding: 7px 0; border-radius: 4px; transition: background .15s;
+    }
+    .c-row .c-l { font-size: .9rem; color: var(--ink-2); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .c-row .c-l sup { color: var(--accent); font-size: .7em; margin-right: 4px; font-weight: 600; }
+    .c-row .c-v { font-family: var(--mono); font-size: .85rem; text-align: right; white-space: nowrap; }
+    .c-track { position: relative; height: 22px; }
+    .c-track::before { content: ""; position: absolute; left: 0; right: 0; top: 50%; border-top: 1px dotted var(--rule); }
+    .c-zero { position: absolute; top: -6px; bottom: -6px; width: 1px; background: var(--muted); opacity: .6; }
+    .c-bar {
+      position: absolute; top: 2px; bottom: 2px; background: var(--ink);
+      transition: left .55s cubic-bezier(.2,.8,.2,1), width .55s cubic-bezier(.2,.8,.2,1), background .2s;
+    }
+    .c-bar.neg { background: var(--accent); }
+    .c-bar.sum { background: var(--ink-2); }
+    .c-bar.act { background: repeating-linear-gradient(-45deg, var(--accent) 0 4px, transparent 4px 7px); box-shadow: inset 0 0 0 1.5px var(--accent); }
+    .c-bar.tot { background: var(--accent); }
+    .c-row.sep { border-top: 1px solid var(--rule); margin-top: 6px; padding-top: 13px; }
+    .c-row.strong .c-l, .c-row.strong .c-v { color: var(--ink); font-weight: 600; }
+    .c-row.hl { background: color-mix(in srgb, var(--accent) 10%, transparent); }
+    .c-legend { display: flex; flex-wrap: wrap; gap: 6px 20px; font-size: .8rem; color: var(--muted); margin-top: 16px; }
+    .c-legend i { display: inline-block; width: 14px; height: 10px; margin-right: 6px; vertical-align: -1px; }
+    @media (max-width: 560px) {
+      .c-row { grid-template-columns: minmax(0, 1fr) auto; gap: 4px 12px; }
+      .c-row .c-track { grid-column: 1 / -1; grid-row: 2; }
+    }
+
+    /* Comparison */
+    .cmp .c-row { cursor: pointer; padding: 12px 8px; margin: 0 -8px; }
+    .cmp .c-row:hover { background: var(--paper-2); }
+    .cmp .c-row.on { background: var(--paper-2); }
+    .cmp .c-row.on .c-l { color: var(--accent); font-weight: 600; }
+    .cmp .c-row.on .c-bar { background: var(--accent); }
+    .cmp .c-row .c-l small { display: block; font-size: .78rem; color: var(--muted); font-weight: 400; }
+    .cmp .c-track { height: 26px; }
+    .cmp .c-avg { position: absolute; top: -8px; bottom: -8px; border-left: 1.5px dashed var(--ink); opacity: .55; }
+    .cmp-note { font-size: .9rem; color: var(--ink-2); margin: 22px 0 0; max-width: 46em; }
+    .cmp-note b { color: var(--ink); }
 
     /* ---------- Fine print ---------- */
     .fine {
@@ -267,7 +339,7 @@
     .bar .bl { font-size: .85rem; opacity: .8; }
 
     @media (prefers-reduced-motion: reduce) {
-      *, *::before, *::after { transition: none !important; scroll-behavior: auto !important; }
+      *, *::before, *::after { transition: none !important; animation: none !important; scroll-behavior: auto !important; }
     }
     @media print {
       .bar, .jump { display: none !important; }
@@ -280,7 +352,10 @@
   <div class="page">
     <header class="mast">
       <span><b>Calculadora TMB</b> &nbsp;·&nbsp; Metabolismo basal</span>
-      <span class="r">Fórmula Mifflin-St Jeor</span>
+      <nav aria-label="Secciones">
+        <a href="#desglose">Desglose</a>
+        <a href="#comparar">Comparar fórmulas</a>
+      </nav>
     </header>
 
     <main>
@@ -300,13 +375,20 @@
               peso
               <span class="blank" data-key="peso"><input id="peso" inputmode="decimal" aria-label="Peso en kilos" maxlength="5" /><span class="u">kg</span></span>
               y mido
-              <span class="blank" data-key="altura"><input id="altura" inputmode="numeric" aria-label="Altura en centímetros" maxlength="3" /><span class="u">cm</span></span>.
+              <span class="blank" data-key="altura"><input id="altura" inputmode="numeric" aria-label="Altura en centímetros" maxlength="3" /><span class="u">cm</span></span><span class="fat-part" id="fatPart" hidden>, con un
+              <span class="blank" data-key="grasa"><input id="grasa" inputmode="decimal" aria-label="Porcentaje de grasa corporal" maxlength="4" /><span class="u">%</span></span>
+              de grasa</span>.
             </p>
             <p class="msg" id="msg" role="alert"></p>
 
-            <div class="activity">
+            <div class="group">
               <p class="label">Y en un día normal…</p>
-              <ul class="acts" id="acts" role="radiogroup" aria-label="Nivel de actividad"></ul>
+              <ul class="opts" id="acts" role="radiogroup" aria-label="Nivel de actividad"></ul>
+            </div>
+
+            <div class="group">
+              <p class="label">Calcular con la fórmula</p>
+              <ul class="opts" id="formulas" role="radiogroup" aria-label="Fórmula"></ul>
             </div>
           </form>
         </section>
@@ -327,23 +409,55 @@
               <div class="goal"><div class="g-t">Para ganar músculo</div><div class="g-v tnum" id="g3">0</div><div class="g-s">entrenando</div></div>
             </div>
             <p class="warn" id="warn" hidden></p>
+            <p class="via" id="via"></p>
 
-            <a class="jump" href="#como">Ver cómo se calcula ↓</a>
+            <a class="jump" href="#desglose">Ver la fórmula desglosada ↓</a>
           </div>
         </aside>
       </div>
 
-      <!-- ============ HOW ============ -->
-      <section class="how" id="como" aria-labelledby="ht">
-        <div class="how-head">
-          <h2 id="ht">Cómo sale <em>tu</em> número</h2>
-          <p>Es una suma sencilla. Cada línea del tique es una parte de la fórmula, ya con tus datos. Pasa el dedo o el ratón por una línea para ver qué significa.</p>
+      <!-- ============ BREAKDOWN ============ -->
+      <section class="sec" id="desglose" aria-labelledby="dt">
+        <div class="sec-head">
+          <div>
+            <p class="kicker">Desglose de la fórmula</p>
+            <h2 id="dt">Cómo sale <em>tu</em> número</h2>
+          </div>
+          <p class="side">Es una suma sencilla. Cada parte numerada de la fórmula aparece en el tique con tus datos, explicada al lado y dibujada en el gráfico. Pasa el dedo o el ratón por cualquiera para resaltarla en todas partes.</p>
         </div>
 
+        <p class="label" id="fgenLabel">La fórmula</p>
+        <div class="fgen" id="fgen" aria-live="polite"></div>
+        <div class="fgen-legend" id="fgenLegend"></div>
+
         <div class="how-body">
-          <div class="ticket" id="ticket" aria-label="Desglose del cálculo"></div>
+          <div class="ticket" id="ticket" aria-label="Cálculo con tus datos"></div>
           <ol class="notes" id="notes"></ol>
         </div>
+
+        <div class="sub-h">
+          <p class="label">En gráfico: cuánto aporta cada parte</p>
+        </div>
+        <div class="chart" id="wf"></div>
+        <div class="c-legend">
+          <span><i style="background:var(--ink)"></i>Suma</span>
+          <span><i style="background:var(--accent)"></i>Resta</span>
+          <span><i style="background:var(--ink-2)"></i>Metabolismo basal</span>
+          <span><i style="background:repeating-linear-gradient(-45deg,var(--accent) 0 3px,transparent 3px 6px);box-shadow:inset 0 0 0 1.5px var(--accent)"></i>Lo que añade tu actividad</span>
+        </div>
+      </section>
+
+      <!-- ============ COMPARE ============ -->
+      <section class="sec" id="comparar" aria-labelledby="ct">
+        <div class="sec-head">
+          <div>
+            <p class="kicker">Comparativa</p>
+            <h2 id="ct">¿Y con <em>otra</em> fórmula?</h2>
+          </div>
+          <p class="side">Cada fórmula estima a su manera. Este es tu metabolismo basal según cada una. Toca una fila para usarla.</p>
+        </div>
+        <div class="chart cmp" id="cmp" role="list"></div>
+        <p class="cmp-note" id="cmpNote"></p>
       </section>
 
       <section class="fine" aria-label="Notas">
@@ -352,12 +466,12 @@
           <p>Es lo que tu cuerpo quema sin moverte: respirar, mantener la temperatura, que el corazón lata. Es la mayor parte de lo que gastas al día, aunque no hagas nada.</p>
         </div>
         <div>
-          <h4>¿Por qué esta fórmula?</h4>
-          <p>Usamos Mifflin-St Jeor (1990), la que mejor acierta en la mayoría de personas según los estudios comparativos. Aun así, es una estimación: puede variar alrededor de un 10&nbsp;%.</p>
+          <h4>¿Qué fórmula elijo?</h4>
+          <p>Si dudas, Mifflin-St Jeor: es la que mejor acierta en la mayoría de personas. Katch-McArdle es mejor si conoces bien tu % de grasa o tienes mucho músculo. Harris-Benedict es la clásica y suele dar algo más.</p>
         </div>
         <div>
           <h4>¿Y ahora qué?</h4>
-          <p>Toma el número como punto de partida. Come esa cantidad durante 2 o 3 semanas y mira cómo cambia tu peso. Si tienes alguna condición de salud, consulta a un profesional.</p>
+          <p>Toma el número como punto de partida: todas pueden fallar alrededor de un 10&nbsp;%. Come esa cantidad 2 o 3 semanas y mira cómo cambia tu peso. Si tienes alguna condición de salud, consulta a un profesional.</p>
         </div>
       </section>
     </main>
@@ -377,6 +491,11 @@
   (() => {
     "use strict";
 
+    const $ = (s) => document.querySelector(s);
+    const $$ = (s) => [...document.querySelectorAll(s)];
+    const fmt = (n, d = 0) => new Intl.NumberFormat("es-ES", { maximumFractionDigits: d, useGrouping: "always" }).format(n);
+    const dec = (n) => String(n).replace(".", ",");
+
     const ACTS = [
       { id: 1, f: 1.2,   t: "Paso casi todo el día sentado",     d: "Trabajo de oficina y apenas hago ejercicio" },
       { id: 2, f: 1.375, t: "Me muevo un poco",                   d: "Camino a menudo o entreno 1–3 días por semana" },
@@ -384,36 +503,101 @@
       { id: 4, f: 1.725, t: "Entreno fuerte casi todos los días", d: "6–7 días por semana" },
       { id: 5, f: 1.9,   t: "Mi día es muy físico",               d: "Trabajo de carga o entreno dos veces al día" },
     ];
+
+    /*
+     * Each formula is a list of terms that add up to the basal metabolic rate.
+     * A term is either a fixed value (c) or a coefficient times a variable (coef × x).
+     * sym = how the term is written in the general formula.
+     */
+    const FORMULAS = {
+      mifflin: {
+        name: "Mifflin-St Jeor", year: 1990, rec: true,
+        d: "La más precisa para la mayoría de personas",
+        terms: ({ sexo, peso, altura, edad }) => {
+          const h = sexo === "h";
+          return [
+            { t: "Peso", sym: "10·P", coef: 10, x: peso, unit: "kg",
+              note: "Cuanto más pesas, más energía necesita tu cuerpo para mantenerse. Cada kilo suma <b>10 kcal</b>." },
+            { t: "Altura", sym: "6,25·A", coef: 6.25, x: altura, unit: "cm",
+              note: "Un cuerpo más alto tiene más superficie y órganos más grandes. Cada centímetro suma <b>6,25 kcal</b>." },
+            { t: "Edad", sym: "5·E", coef: -5, x: edad, unit: "años",
+              note: "Con los años se pierde músculo y el metabolismo se frena. Cada año resta <b>5 kcal</b>." },
+            { t: h ? "Ajuste hombre" : "Ajuste mujer", short: "Sexo", sym: h ? "5" : "161", c: h ? 5 : -161,
+              note: "Corrige la diferencia media de músculo entre hombres y mujeres: <b>+5</b> en hombres y <b>−161</b> en mujeres." },
+          ];
+        },
+      },
+      harris: {
+        name: "Harris-Benedict", year: 1919,
+        d: "La clásica; suele dar un poco más",
+        terms: ({ sexo, peso, altura, edad }) => {
+          const h = sexo === "h";
+          return [
+            { t: "Base", sym: h ? "66" : "655", c: h ? 66 : 655,
+              note: `Punto de partida: <b>66</b> en hombres y <b>655</b> en mujeres. Las mujeres parten más alto, pero luego suman menos por kilo y por centímetro.` },
+            { t: "Peso", sym: `${h ? "13,7" : "9,6"}·P`, coef: h ? 13.7 : 9.6, x: peso, unit: "kg",
+              note: `Cada kilo suma <b>${h ? "13,7" : "9,6"} kcal</b> (${h ? "9,6 en mujeres" : "13,7 en hombres"}).` },
+            { t: "Altura", sym: `${h ? "5" : "1,8"}·A`, coef: h ? 5 : 1.8, x: altura, unit: "cm",
+              note: `Cada centímetro suma <b>${h ? "5" : "1,8"} kcal</b> (${h ? "1,8 en mujeres" : "5 en hombres"}).` },
+            { t: "Edad", sym: `${h ? "6,8" : "4,7"}·E`, coef: h ? -6.8 : -4.7, x: edad, unit: "años",
+              note: `Cada año resta <b>${h ? "6,8" : "4,7"} kcal</b>: con la edad se pierde músculo.` },
+          ];
+        },
+      },
+      katch: {
+        name: "Katch-McArdle", year: 1996, fat: true,
+        d: "Usa tu % de grasa; ideal si tienes mucho músculo",
+        terms: ({ peso, grasa }) => {
+          const mlg = peso * (1 - grasa / 100);
+          return [
+            { t: "Base", sym: "370", c: 370,
+              note: "Punto de partida igual para todos. Aquí el sexo no cuenta: ya se refleja en tu masa magra." },
+            { t: "Masa magra", sym: "21,6·M", coef: 21.6, x: mlg, unit: "kg",
+              sub: `21,6 × ${fmt(mlg, 1)} kg (tus ${dec(peso)} kg sin el ${dec(grasa)} % de grasa)`,
+              note: "Solo cuenta lo que no es grasa: músculo, huesos y órganos, que son lo que de verdad gasta energía. Cada kilo magro suma <b>21,6 kcal</b>." },
+          ];
+        },
+      },
+    };
+    const VARS = {
+      mifflin: [["P", "peso en kg"], ["A", "altura en cm"], ["E", "edad en años"]],
+      harris:  [["P", "peso en kg"], ["A", "altura en cm"], ["E", "edad en años"]],
+      katch:   [["M", "masa magra en kg = peso × (1 − % grasa)"]],
+    };
+
     const LIMITS = {
       edad:   { min: 15,  max: 100, msg: "La edad tiene que estar entre 15 y 100 años." },
       peso:   { min: 30,  max: 250, msg: "El peso tiene que estar entre 30 y 250 kg." },
       altura: { min: 120, max: 230, msg: "La altura tiene que estar entre 120 y 230 cm." },
+      grasa:  { min: 3,   max: 60,  msg: "La grasa corporal tiene que estar entre 3 y 60 %." },
     };
-    const DEFAULTS = { sexo: "m", edad: 30, peso: 65, altura: 165, act: 2 };
+    const DEFAULTS = { sexo: "m", edad: 30, peso: 65, altura: 165, grasa: 28, act: 2, formula: "mifflin" };
 
-    const $ = (s) => document.querySelector(s);
-    const $$ = (s) => [...document.querySelectorAll(s)];
-    const fmt = (n, d = 0) => new Intl.NumberFormat("es-ES", { maximumFractionDigits: d, useGrouping: "always" }).format(n);
-    const dec = (n) => String(n).replace(".", ",");
+    const val = (t) => t.c !== undefined ? t.c : t.coef * t.x;
+    const tmbOf = (key, st) => FORMULAS[key].terms(st).reduce((a, t) => a + val(t), 0);
 
     // ---------- State (remembered between visits) ----------
     let state = { ...DEFAULTS };
     try { Object.assign(state, JSON.parse(localStorage.getItem("tmb") || "{}")); } catch (_) {}
     if (!["h", "m"].includes(state.sexo)) state.sexo = DEFAULTS.sexo;
     if (!ACTS.some(a => a.id === state.act)) state.act = DEFAULTS.act;
+    if (!FORMULAS[state.formula]) state.formula = DEFAULTS.formula;
     for (const k in LIMITS) if (!(state[k] >= LIMITS[k].min && state[k] <= LIMITS[k].max)) state[k] = DEFAULTS[k];
     const save = () => { try { localStorage.setItem("tmb", JSON.stringify(state)); } catch (_) {} };
 
-    // ---------- Activity list ----------
-    $("#acts").innerHTML = ACTS.map(a => `
+    // ---------- Option lists ----------
+    const optRow = (name, id, value, t, d, x) => `
       <li>
-        <input type="radio" name="act" id="a${a.id}" value="${a.id}">
-        <label for="a${a.id}">
+        <input type="radio" name="${name}" id="${id}" value="${value}">
+        <label for="${id}">
           <span class="radio" aria-hidden="true"></span>
-          <span><span class="act-t">${a.t}</span><span class="act-d">${a.d}</span></span>
-          <span class="act-x" aria-hidden="true">×${dec(a.f)}</span>
+          <span><span class="o-t">${t}</span><span class="o-d">${d}</span></span>
+          <span class="o-x" aria-hidden="true">${x}</span>
         </label>
-      </li>`).join("");
+      </li>`;
+    $("#acts").innerHTML = ACTS.map(a => optRow("act", "a" + a.id, a.id, a.t, a.d, "×" + dec(a.f))).join("");
+    $("#formulas").innerHTML = Object.entries(FORMULAS).map(([k, f]) =>
+      optRow("formula", "f-" + k, k, f.name + (f.rec ? '<span class="tag">Recomendada</span>' : ""), f.d, f.year)).join("");
 
     // ---------- Fill-in-the-blank inputs ----------
     const fit = (inp) => { inp.style.width = Math.max(1.6, (inp.value || "").length + 0.35) + "ch"; };
@@ -441,7 +625,7 @@
         if (e.key === "Enter") { inp.blur(); return; }
         if (e.key !== "ArrowUp" && e.key !== "ArrowDown") return;
         e.preventDefault();
-        const step = (key === "peso" ? 0.5 : 1) * (e.shiftKey ? 10 : 1) * (e.key === "ArrowUp" ? 1 : -1);
+        const step = (key === "peso" || key === "grasa" ? 0.5 : 1) * (e.shiftKey ? 10 : 1) * (e.key === "ArrowUp" ? 1 : -1);
         const cur = parseFloat(inp.value.replace(",", ".")) || state[key];
         inp.value = dec(Math.min(L.max, Math.max(L.min, Math.round((cur + step) * 10) / 10)));
         fit(inp); read();
@@ -449,14 +633,27 @@
       b.addEventListener("click", (e) => { if (e.target !== inp) inp.focus(); });
     });
 
-    $$("input[name=sexo]").forEach(r => {
-      r.checked = r.value === state.sexo;
-      r.addEventListener("change", () => { state.sexo = r.value; render(); });
-    });
-    $$("input[name=act]").forEach(r => {
-      r.checked = +r.value === state.act;
-      r.addEventListener("change", () => { state.act = +r.value; render(); });
-    });
+    $$("input[name=sexo]").forEach(r => r.addEventListener("change", () => { state.sexo = r.value; render(); }));
+    $$("input[name=act]").forEach(r => r.addEventListener("change", () => { state.act = +r.value; render(); }));
+    $$("input[name=formula]").forEach(r => r.addEventListener("change", () => setFormula(r.value)));
+
+    function setFormula(k) {
+      const wasHidden = $("#fatPart").hidden;
+      state.formula = k;
+      render();
+      if (k === "katch" && wasHidden) setTimeout(() => $("#grasa").focus({ preventScroll: true }), 50);
+    }
+
+    function syncControls() {
+      $$("input[name=sexo]").forEach(r => r.checked = r.value === state.sexo);
+      $$("input[name=act]").forEach(r => r.checked = +r.value === state.act);
+      $$("input[name=formula]").forEach(r => r.checked = r.value === state.formula);
+      const fat = state.formula === "katch";
+      $("#fatPart").hidden = !fat;
+      // Fat % only matters for Katch-McArdle
+      if (!fat) invalid.delete("grasa");
+      else if ($('.blank[data-key="grasa"]').classList.contains("bad")) invalid.add("grasa");
+    }
 
     // ---------- Counter animation ----------
     const raf = new WeakMap();
@@ -475,19 +672,20 @@
 
     // ---------- Render ----------
     function render() {
+      syncControls();
       $("#msg").textContent = [...invalid].map(k => LIMITS[k].msg).join(" ");
       $("#card").classList.toggle("stale", invalid.size > 0);
       if (invalid.size) return;
 
-      const { sexo, edad, peso, altura } = state;
+      const F = FORMULAS[state.formula];
       const act = ACTS.find(a => a.id === state.act);
-      const h = sexo === "h";
-      // Mifflin-St Jeor: 10·peso + 6,25·altura − 5·edad + (5 | −161)
-      const cP = 10 * peso, cA = 6.25 * altura, cE = -5 * edad, cS = h ? 5 : -161;
-      const tmb = cP + cA + cE + cS;
+      const terms = F.terms(state);
+      const tmb = terms.reduce((a, t) => a + val(t), 0);
       const get = tmb * act.f;
       const mov = get - tmb;
+      const h = state.sexo === "h";
 
+      // Result card
       count($("#get"), Math.round(get));
       $("#barv").textContent = fmt(Math.round(get));
       $("#explain").innerHTML =
@@ -495,63 +693,134 @@
         `Lo que te mueves añade unas <strong>${fmt(Math.round(mov))} kcal</strong> más.`;
       $("#s1").style.flexGrow = tmb;
       $("#s2").style.flexGrow = mov;
-
       const lose = get - 500, gain = get + 300;
       count($("#g1"), Math.round(lose));
       count($("#g2"), Math.round(get));
       count($("#g3"), Math.round(gain));
       const floor = h ? 1500 : 1200;
       const w = $("#warn");
-      if (lose < floor) {
-        w.hidden = false;
-        w.textContent = `Comer menos de ${fmt(floor)} kcal al día es difícil de mantener y puede no ser saludable. Mejor un recorte más pequeño, o moverte un poco más.`;
-      } else w.hidden = true;
+      w.hidden = lose >= floor;
+      if (!w.hidden) w.textContent = `Comer menos de ${fmt(floor)} kcal al día es difícil de mantener y puede no ser saludable. Mejor un recorte más pequeño, o moverte un poco más.`;
+      $("#via").textContent = `Calculado con ${F.name} (${F.year}).`;
 
-      // ---------- Ticket ----------
+      renderBreakdown(F, terms, tmb, act, get);
+      renderCompare(tmb);
+      bindHighlights();
+      save();
+    }
+
+    function renderBreakdown(F, terms, tmb, act, get) {
+      const N = terms.length;
+      $("#fgenLabel").textContent = `La fórmula de ${F.name} (${F.year})`;
+
+      // 1. General formula, written out
+      const parts = terms.map((t, i) => {
+        const neg = val(t) < 0;
+        const op = i === 0 ? (neg ? `<span class="op">−</span>` : "") : `<span class="op">${neg ? "−" : "+"}</span>`;
+        return `${op}<span class="tk" data-n="${i + 1}">${t.sym}<sup>${i + 1}</sup></span>`;
+      }).join(" ");
+      $("#fgen").innerHTML =
+        `<span class="lhs">TMB =</span> ${parts}` +
+        `<br><span class="lhs">Total =</span> <span class="tk">TMB</span> <span class="op">×</span> <span class="tk act" data-n="${N + 1}">actividad<sup>${N + 1}</sup></span>`;
+      $("#fgenLegend").innerHTML = VARS[state.formula].map(([s, d]) => `<span><b>${s}</b> = ${d}</span>`).join("");
+
+      // 2. Ticket
       const sgn = (x, d = 0) => (x < 0 ? "− " : "+ ") + fmt(Math.abs(x), d);
       const line = (n, k, v, cls = "", sub = "") => `
         <div class="line" data-n="${n || ""}">
           <div class="row ${cls}" data-n="${n || ""}"><span class="k">${n ? `<sup>${n}</sup>` : ""}${k}</span><span class="dots"></span><span class="v tnum">${v}</span></div>
           ${sub ? `<span class="sub">${sub}</span>` : ""}
         </div>`;
+      const termLines = terms.map((t, i) => {
+        const v = val(t);
+        const sub = t.sub || (t.c !== undefined ? "valor fijo" : `${dec(Math.abs(t.coef))} × ${fmt(t.x, 1)} ${t.unit}`);
+        return line(i + 1, t.t, sgn(v, 2), v < 0 ? "neg" : "", sub);
+      }).join("");
       $("#ticket").innerHTML = `
-        <div class="t-head"><b>Tu metabolismo</b>Desglose del cálculo</div>
+        <div class="t-head"><b>Tu metabolismo</b>${F.name}</div>
         <hr class="t-rule">
-        ${line(1, "Peso", sgn(cP, 1), "", `10 × ${dec(peso)} kg`)}
-        ${line(2, "Altura", sgn(cA, 2), "", `6,25 × ${dec(altura)} cm`)}
-        ${line(3, "Edad", sgn(cE), "neg", `5 × ${dec(edad)} años`)}
-        ${line(4, h ? "Ajuste hombre" : "Ajuste mujer", sgn(cS), cS < 0 ? "neg" : "", "valor fijo")}
+        ${termLines}
         <hr class="t-rule">
         ${line(null, "Metabolismo basal", fmt(tmb, 1), "total")}
-        ${line(5, "Actividad", "× " + dec(act.f), "", act.t.toLowerCase())}
+        ${line(N + 1, "Actividad", "× " + dec(act.f), "", act.t.toLowerCase())}
         <hr class="t-rule double">
         ${line(null, "Total al día", fmt(Math.round(get)) + " kcal", "grand")}
-        <div class="t-foot">— Mifflin-St Jeor, 1990 —</div>`;
+        <div class="t-foot">— ${F.name}, ${F.year} —</div>`;
 
-      $("#notes").innerHTML = [
-        ["Peso", `Cuanto más pesas, más energía necesita tu cuerpo para mantenerse. Cada kilo suma <b>10 kcal</b>.`],
-        ["Altura", `Un cuerpo más alto tiene más superficie y órganos más grandes. Cada centímetro suma <b>6,25 kcal</b>.`],
-        ["Edad", `Con los años se pierde músculo y el metabolismo se frena. Cada año resta <b>5 kcal</b>.`],
-        ["Sexo", `Corrige la diferencia media de músculo entre hombres y mujeres: <b>+5</b> en hombres y <b>−161</b> en mujeres.`],
-        ["Actividad", `Lo que te mueves no se suma: <b>multiplica</b> el basal. En tu caso, ×${dec(act.f)}, unas ${fmt(Math.round(mov))} kcal extra al día.`],
-      ].map(([t, p], i) => `<li data-n="${i + 1}"><span class="n">${i + 1}</span><div><h3>${t}</h3><p>${p}</p></div></li>`).join("");
+      // 3. Notes
+      const notes = terms.map(t => [t.short || t.t, t.note]);
+      notes.push(["Actividad", `Lo que te mueves no se suma: <b>multiplica</b> el basal. En tu caso, ×${dec(act.f)}: unas ${fmt(Math.round(get - tmb))} kcal extra al día.`]);
+      $("#notes").innerHTML = notes.map(([t, p], i) =>
+        `<li data-n="${i + 1}"><span class="n">${i + 1}</span><div><h3>${t}</h3><p>${p}</p></div></li>`).join("");
 
-      // Hover/touch a line → highlight its explanation (and vice versa)
-      $$("#ticket .line[data-n], #notes li").forEach(el => {
+      // 4. Waterfall chart
+      let run = 0, lo = 0, hi = get;
+      const steps = terms.map((t, i) => {
+        const v = val(t), s = run; run += v;
+        lo = Math.min(lo, s, run); hi = Math.max(hi, s, run);
+        return { n: i + 1, label: t.t, v, s, e: run };
+      });
+      const span = hi - lo || 1;
+      const X = (x) => ((x - lo) / span) * 100;
+      const zero = `<span class="c-zero" style="left:${X(0)}%"></span>`;
+      const bar = (a, b, cls) => `<span class="c-bar ${cls}" style="left:${X(Math.min(a, b))}%;width:${Math.max(.4, Math.abs(X(b) - X(a)))}%"></span>`;
+      let html = steps.map(s => `
+        <div class="c-row" data-n="${s.n}">
+          <span class="c-l"><sup>${s.n}</sup>${s.label}</span>
+          <div class="c-track">${zero}${bar(s.s, s.e, s.v < 0 ? "neg" : "")}</div>
+          <span class="c-v">${sgn(s.v)}</span>
+        </div>`).join("");
+      html += `
+        <div class="c-row sep strong"><span class="c-l">Metabolismo basal</span><div class="c-track">${zero}${bar(0, tmb, "sum")}</div><span class="c-v">${fmt(Math.round(tmb))}</span></div>
+        <div class="c-row" data-n="${N + 1}"><span class="c-l"><sup>${N + 1}</sup>Actividad ×${dec(act.f)}</span><div class="c-track">${zero}${bar(tmb, get, "act")}</div><span class="c-v">+ ${fmt(Math.round(get - tmb))}</span></div>
+        <div class="c-row strong"><span class="c-l">Total al día</span><div class="c-track">${zero}${bar(0, get, "tot")}</div><span class="c-v">${fmt(Math.round(get))} kcal</span></div>`;
+      $("#wf").innerHTML = html;
+    }
+
+    function renderCompare(current) {
+      const rows = Object.entries(FORMULAS).map(([k, f]) => ({ k, f, v: tmbOf(k, state) }));
+      const max = Math.max(...rows.map(r => r.v)) * 1.06;
+      const avg = rows.reduce((a, r) => a + r.v, 0) / rows.length;
+      $("#cmp").innerHTML = rows.map(({ k, f, v }) => {
+        const diff = Math.round(v - current);
+        const sub = k === state.formula ? "La que estás usando"
+          : (diff === 0 ? "Igual que la tuya" : `${diff > 0 ? "+" : "−"}${fmt(Math.abs(diff))} kcal respecto a la tuya`);
+        return `
+          <div class="c-row ${k === state.formula ? "on" : ""}" role="listitem" tabindex="0" data-f="${k}" aria-label="Usar ${f.name}: ${fmt(Math.round(v))} kcal">
+            <span class="c-l">${f.name}<small>${sub}${f.fat ? ` · con ${dec(state.grasa)} % de grasa` : ""}</small></span>
+            <div class="c-track"><span class="c-bar" style="left:0;width:${v / max * 100}%"></span><span class="c-avg" style="left:${avg / max * 100}%" title="Media"></span></div>
+            <span class="c-v">${fmt(Math.round(v))} kcal</span>
+          </div>`;
+      }).join("");
+      const vals = rows.map(r => r.v);
+      const spread = Math.max(...vals) - Math.min(...vals);
+      $("#cmpNote").innerHTML = `La línea discontinua marca la media: <b>${fmt(Math.round(avg))} kcal</b>. ` +
+        `Entre la fórmula más alta y la más baja hay <b>${fmt(Math.round(spread))} kcal</b> de diferencia` +
+        (spread > 150 ? `, bastante: si dudas, la media es una referencia razonable.` : `, así que cualquiera te sirve.`) +
+        (state.formula !== "katch" ? ` Katch-McArdle usa un ${dec(state.grasa)} % de grasa estimado; elígela para indicar el tuyo.` : "");
+      $$("#cmp .c-row").forEach(r => {
+        const go = () => { setFormula(r.dataset.f); };
+        r.addEventListener("click", go);
+        r.addEventListener("keydown", (e) => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } });
+      });
+    }
+
+    // Hover/touch any numbered part → highlight it in formula, ticket, notes and chart
+    function bindHighlights() {
+      const sel = (n) => `#fgen .tk[data-n="${n}"], #ticket .row[data-n="${n}"], #notes li[data-n="${n}"], #wf .c-row[data-n="${n}"]`;
+      $$("#fgen .tk[data-n], #ticket .line[data-n], #notes li[data-n], #wf .c-row[data-n]").forEach(el => {
         const n = el.dataset.n; if (!n) return;
-        const set = (on) => $$(`#ticket .row[data-n="${n}"], #notes li[data-n="${n}"]`).forEach(x => x.classList.toggle("hl", on));
+        const set = (on) => $$(sel(n)).forEach(x => x.classList.toggle("hl", on));
         el.addEventListener("pointerenter", () => set(true));
         el.addEventListener("pointerleave", () => set(false));
       });
-
-      save();
     }
 
     // ---------- Mobile bottom bar: visible while the result is below the screen ----------
-    const bar = $("#bar");
+    const barEl = $("#bar");
     if ("IntersectionObserver" in window) {
       new IntersectionObserver(([e]) => {
-        bar.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top > 0);
+        barEl.classList.toggle("show", !e.isIntersecting && e.boundingClientRect.top > 0);
       }).observe($(".big"));
     }
 
